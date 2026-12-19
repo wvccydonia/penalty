@@ -1,0 +1,4140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penalty Dynasty HD — Carreira de 100 Anos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background-color: #070b14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .font-display {
+      font-family: var(--font-display);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.7); }
+    }
+    .glow-emerald {
+      animation: pulseGlow 2.2s infinite;
+    }
+    @keyframes floatTrophy {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    .animate-trophy {
+      animation: floatTrophy 2.5s ease-in-out infinite;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#070b14] to-black">
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header id="mainHeader" class="hidden sticky top-0 z-30 glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Clube e Ano -->
+      <div class="flex items-center gap-3">
+        <div id="headerClubLogo" class="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="headerClubName" class="font-display font-bold text-base sm:text-lg text-white leading-tight">Clube</h1>
+            <span id="headerLeagueBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Liga 1</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span class="font-semibold text-emerald-400">Ano <span id="headerYear">1</span>/100</span>
+            <span>•</span>
+            <span id="headerPhase">Rodada 1/19</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Dinheiro, Chuteira & Controles -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+          <span class="text-emerald-400 font-bold text-sm">$</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 leading-none">Caixa</div>
+            <div id="headerMoney" class="font-display font-bold text-sm sm:text-base text-emerald-300 leading-tight">$0</div>
+          </div>
+        </div>
+
+        <button onclick="openModal('shopModal')" class="hidden md:flex bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 rounded-xl px-3 py-1.5 items-center gap-2 transition cursor-pointer">
+          <div id="headerBootIcon" class="w-6 h-6 flex items-center justify-center"></div>
+          <div class="text-left">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 leading-none">Força Chute</div>
+            <div id="headerBootPower" class="font-display font-bold text-sm text-sky-300 leading-tight">Nv. 1 (60)</div>
+          </div>
+        </button>
+
+        <button id="btnSoundToggle" onclick="toggleSound()" title="Ativar/Desativar Som" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
+          🔊
+        </button>
+
+        <button onclick="openModal('settingsModal')" title="Opções da Carreira" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TELA 1: SELEÇÃO DE CLUBE INICIAL (TODAS AS 5 LIGAS) -->
+  <section id="startScreen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 max-w-6xl mx-auto w-full">
+    <div class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold uppercase tracking-widest mb-3">
+        ⚽ Modo Carreira 100 Anos • 5 Ligas • Supercopa ($2.000.000)
+      </div>
+      <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-200 to-amber-300">
+        PENALTY DYNASTY HD
+      </h1>
+      <p class="text-slate-400 max-w-2xl mx-auto mt-2 text-sm sm:text-base">
+        Escolha qualquer um dos <span class="text-emerald-400 font-semibold">100 clubes</span> das <span class="text-amber-300 font-semibold">5 ligas</span>, dispute cobranças de pênaltis contra goleiros inteligentes, conquiste a <span class="text-sky-300 font-semibold">Supercopa ($2.000.000)</span> e colecione estrelas durante 100 anos!
+      </p>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-4 sm:p-6 w-full shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">Escolha seu Clube em Qualquer Liga</h2>
+          <p class="text-xs text-slate-400">Navegue entre a Liga 1 (Elite) até a Liga 5 (Amadora) e selecione seu time favorito.</p>
+        </div>
+        <span id="starterLeaguePrizeBadge" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl font-medium">
+          Prêmio Liga 1: $1.000.000 + Estrela Dourada
+        </span>
+      </div>
+
+      <!-- Abas de Seleção das 5 Ligas -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="renderStarterClubs(1)" id="startLgTab-1" class="start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-emerald-500 text-slate-950 transition cursor-pointer">🥇 Liga 1 (Elite)</button>
+        <button onclick="renderStarterClubs(2)" id="startLgTab-2" class="start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">🥈 Liga 2</button>
+        <button onclick="renderStarterClubs(3)" id="startLgTab-3" class="start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">🥉 Liga 3</button>
+        <button onclick="renderStarterClubs(4)" id="startLgTab-4" class="start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">🔵 Liga 4</button>
+        <button onclick="renderStarterClubs(5)" id="startLgTab-5" class="start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">🪵 Liga 5 (Amadora)</button>
+      </div>
+
+      <div id="starterClubsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 max-h-[52vh] overflow-y-auto pr-1">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 2: DASHBOARD PRINCIPAL DA CARREIRA -->
+  <main id="dashboardScreen" class="hidden flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-5">
+
+    <!-- Navegação Rápida / Abas -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <button onclick="updateDashboardUI()" class="bg-emerald-600 text-white font-display font-bold py-3 px-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>🏆</span> <span>Liga & Rodadas</span>
+      </button>
+      <button onclick="openModal('shopModal')" class="bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-sky-300 font-display font-bold py-3 px-4 rounded-2xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>👟</span> <span>Loja Chuteiras (52)</span>
+      </button>
+      <button onclick="openModal('rankingsModal')" class="bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-amber-300 font-display font-bold py-3 px-4 rounded-2xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>⭐</span> <span>Rankings & Estrelas</span>
+      </button>
+      <button onclick="openModal('allLeaguesModal')" class="bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-purple-300 font-display font-bold py-3 px-4 rounded-2xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>🌐</span> <span>Todas as 5 Ligas</span>
+      </button>
+    </div>
+
+    <!-- CARD DE AÇÃO PRINCIPAL (PRÓXIMO JOGO / SUPERCOPA / PRÓXIMO ANO) -->
+    <section id="actionBanner" class="glass-panel rounded-2xl p-4 sm:p-6 border border-emerald-500/25 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div id="actionBannerContent" class="relative z-10">
+        <!-- Conteúdo dinâmico -->
+      </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL: TABELA DA LIGA DO JOGADOR + RESUMO -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="currentLeagueTitle" class="font-display text-xl font-bold text-white flex items-center gap-2">
+              Tabela de Classificação
+            </h2>
+            <p class="text-xs text-slate-400">
+              Top 4 sobem • Últimos 4 descem • Goleiros sorteados anualmente (3 Difíceis, 7 Médios, 10 Fáceis)
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">▲ Sobe (4)</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">▼ Desce (4)</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
+                <th class="py-2.5 px-2 w-10 text-center">#</th>
+                <th class="py-2.5 px-2">Clube</th>
+                <th class="py-2.5 px-2 text-center">Goleiro IA</th>
+                <th class="py-2.5 px-2 text-center font-bold text-white">PTS</th>
+                <th class="py-2.5 px-2 text-center">J</th>
+                <th class="py-2.5 px-2 text-center">V</th>
+                <th class="py-2.5 px-2 text-center">D</th>
+                <th class="py-2.5 px-2 text-center hidden sm:table-cell">GP</th>
+                <th class="py-2.5 px-2 text-center hidden sm:table-cell">GC</th>
+                <th class="py-2.5 px-2 text-center">SG</th>
+              </tr>
+            </thead>
+            <tbody id="leagueTableBody" class="divide-y divide-slate-800/60">
+              <!-- Linhas preenchidas via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Coluna Lateral -->
+      <div class="space-y-5">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h3 class="font-display font-bold text-base text-white mb-3 flex items-center justify-between">
+            <span>Seu Batedor & Equipamento</span>
+            <button onclick="openModal('shopModal')" class="text-xs text-sky-400 hover:text-sky-300 underline cursor-pointer">Trocar Chuteira</button>
+          </h3>
+          <div id="playerEquipCard" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5"></div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h3 class="font-display font-bold text-base text-white mb-3 flex items-center gap-2">
+            <span>🏅</span> <span>Últimos Campeões da Temporada</span>
+          </h3>
+          <div id="lastSeasonChampionsList" class="space-y-2 text-xs">
+            <p class="text-slate-400 italic">Complete o Ano 1 para registrar os primeiros campeões das 5 ligas e da Supercopa!</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h3 class="font-display font-bold text-base text-white mb-2.5">💰 Premiações & Estrelas</h3>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-700/60">
+              <span>🏆 Supercopa (Top 8 L1)</span>
+              <span class="font-bold text-slate-100">$2.000.000 • ★ Prata</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg border border-white/20">
+              <span>🏅 Copa Amadora (Top 16 L5)</span>
+              <span class="font-bold text-white">$20.000 • ★ Branca</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg border border-emerald-500/30">
+              <span>⚔️ Desafio Amistoso (Muito Difícil)</span>
+              <span class="font-bold text-emerald-300">$30.000</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg">
+              <span>🥈 Liga 2</span>
+              <span class="font-bold text-orange-300">$500.000 • ★ Bronze</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg">
+              <span>🥉 Liga 3</span>
+              <span class="font-bold text-rose-400">$250.000 • ★ Vermelha</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg">
+              <span>🔵 Liga 4</span>
+              <span class="font-bold text-sky-400">$100.000 • ★ Azul</span>
+            </li>
+            <li class="flex items-center justify-between bg-slate-900/60 px-3 py-1.5 rounded-lg">
+              <span>🪵 Liga 5 (Amadora)</span>
+              <span class="font-bold text-amber-600">$50.000 • ★ Madeira</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TELA 3: ARENA DE PÊNALTIS HD (CANVAS INTERATIVO) -->
+  <section id="matchScreen" class="hidden fixed inset-0 z-40 bg-slate-950 flex flex-col">
+    <!-- Placar Superior da Partida -->
+    <div class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-10">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="matchPlayerLogo" class="w-9 h-9 sm:w-11 sm:h-11"></div>
+        <div>
+          <div id="matchPlayerName" class="font-display font-bold text-xs sm:text-base text-white leading-tight">Seu Clube</div>
+          <div class="text-[10px] sm:text-xs text-emerald-400 font-semibold">BATEDOR (VOCÊ)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <div id="matchContextBadge" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-0.5">Liga 1 • Rodada 1</div>
+        <div class="flex items-center gap-3 sm:gap-5 bg-slate-950 px-4 py-1 rounded-xl border border-slate-800">
+          <span id="matchPlayerScore" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400">0</span>
+          <span class="text-slate-500 font-bold text-sm">X</span>
+          <span id="matchAiScore" class="font-display text-2xl sm:text-3xl font-extrabold text-rose-400">0</span>
+        </div>
+        <div id="penaltyDotsContainer" class="flex items-center gap-1.5 mt-1.5"></div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 text-right">
+        <div>
+          <div id="matchAiName" class="font-display font-bold text-xs sm:text-base text-white leading-tight">Adversário</div>
+          <div id="matchAiDiffBadge" class="text-[10px] sm:text-xs font-bold text-amber-400">GOLEIRO: MÉDIO</div>
+        </div>
+        <div id="matchAiLogo" class="w-9 h-9 sm:w-11 sm:h-11"></div>
+      </div>
+    </div>
+
+    <!-- Container do Canvas HD -->
+    <div id="canvasWrapper" class="relative flex-1 w-full overflow-hidden bg-slate-950">
+      <canvas id="stadiumCanvas"></canvas>
+
+      <!-- HUD de Instrução e Controles sobre o Canvas -->
+      <div id="matchControlsOverlay" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-xl glass-panel rounded-2xl p-3 sm:p-4 border border-slate-700/80 shadow-2xl transition-opacity duration-300">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <div id="shotInstructionTitle" class="font-display font-bold text-sm sm:text-base text-white">
+              🎯 Clique ou toque no gol para mirar!
+            </div>
+            <div id="shotInstructionSub" class="text-xs text-slate-300">
+              Depois clique em <span class="text-emerald-400 font-bold">CHUTAR</span> para definir a força.
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <div class="w-32 sm:w-36 bg-slate-950 h-5 rounded-full p-0.5 border border-slate-700 overflow-hidden relative">
+              <div id="powerBarFill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 50%"></div>
+              <span id="powerBarLabel" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">FORÇA 50%</span>
+            </div>
+
+            <button id="btnKickAction" onclick="handleKickButton()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-extrabold text-sm shadow-lg active:scale-95 transition cursor-pointer">
+              ⚽ CHUTAR!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Gigante de Resultado do Chute -->
+      <div id="shotResultBanner" class="hidden pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-20">
+        <div id="shotResultText" class="font-display font-black text-4xl sm:text-6xl tracking-wider uppercase drop-shadow-[0_6px_20px_rgba(0,0,0,0.9)]">
+          GOOOOL!
+        </div>
+        <div id="shotResultSub" class="text-sm sm:text-lg font-bold text-white bg-black/60 px-4 py-1 rounded-full mt-1 inline-block">
+          +1 Ponto para você!
+        </div>
+      </div>
+
+      <!-- Modal de Fim de Partida -->
+      <div id="matchEndOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-30">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border border-slate-700 shadow-2xl">
+          <div id="matchEndBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2">FIM DE JOGO</div>
+          <h2 id="matchEndTitle" class="font-display text-3xl font-extrabold text-white mb-1">VITÓRIA!</h2>
+          <p id="matchEndSummary" class="text-sm text-slate-300 mb-5">Você venceu a disputa de pênaltis por 4 x 2.</p>
+
+          <div class="flex items-center justify-center gap-6 bg-slate-900/90 py-4 px-6 rounded-2xl border border-slate-800 mb-5">
+            <div class="text-center">
+              <div id="endPlayerLogo" class="w-12 h-12 mx-auto mb-1"></div>
+              <div id="endPlayerScore" class="font-display text-3xl font-black text-emerald-400">4</div>
+            </div>
+            <div class="text-slate-500 font-bold text-lg">VS</div>
+            <div class="text-center">
+              <div id="endAiLogo" class="w-12 h-12 mx-auto mb-1"></div>
+              <div id="endAiScore" class="font-display text-3xl font-black text-rose-400">2</div>
+            </div>
+          </div>
+
+          <div id="matchEndRewardBox" class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3 mb-5 text-xs text-emerald-300 font-semibold">
+            +3 Pontos na tabela!
+          </div>
+
+          <button onclick="finishMatchAndReturn()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-base shadow-lg transition cursor-pointer">
+            CONTINUAR CARREIRA ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 4: CELEBRAÇÃO DE CAMPEÃO (JOGADOR COM TROFÉU + FOGOS DE ARTIFÍCIO HD) -->
+  <section id="championCelebrationScreen" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center overflow-hidden">
+    <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 max-w-2xl w-full mx-auto p-4 sm:p-6 text-center flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-display font-bold text-xs sm:text-sm uppercase tracking-widest mb-3 animate-bounce">
+        🎆 É CAMPEÃO! GLÓRIA ETERNA! 🎆
+      </div>
+
+      <div id="championTrophyArt" class="w-56 h-56 sm:w-64 sm:h-64 animate-trophy my-1 drop-shadow-[0_0_30px_rgba(251,191,36,0.5)]"></div>
+
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 w-full border border-amber-400/40 shadow-2xl mt-2">
+        <div class="flex items-center justify-center gap-3 mb-2">
+          <div id="celebClubLogo" class="w-12 h-12"></div>
+          <div class="text-left">
+            <h2 id="celebTitleName" class="font-display text-2xl sm:text-3xl font-black text-amber-300 leading-tight">CAMPEÃO DA LIGA</h2>
+            <p id="celebClubName" class="text-sm sm:text-base font-bold text-white">Nome do Clube • Ano 1</p>
+          </div>
+        </div>
+
+        <div id="celebRewardDetails" class="bg-slate-900/90 rounded-2xl p-3.5 my-4 border border-slate-800 flex flex-wrap items-center justify-center gap-4 text-sm"></div>
+
+        <button onclick="closeChampionCelebration()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-display font-extrabold text-base shadow-xl transition cursor-pointer">
+          ERGUE A TAÇA E CONTINUAR 🏆
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: LOJA DE 52 CHUTEIRAS -->
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <span>👟</span> <span>Arsenal de Chuteiras (52 Modelos Exclusivos)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Chuteiras melhores aumentam a potência e velocidade do chute, dificultando a defesa dos goleiros!</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-emerald-950/80 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-right">
+            <div class="text-[10px] text-emerald-400 uppercase">Seu Saldo</div>
+            <div id="shopMoneyDisplay" class="font-display font-bold text-sm sm:text-base text-emerald-300">$0</div>
+          </div>
+          <button onclick="closeModal('shopModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="bootsGrid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: RANKINGS DE CAMPEÕES COM ESTRELAS -->
+  <div id="rankingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <span>⭐</span> <span>Galeria de Campeões & Estrelas (100 Anos)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Cada título conquistado adiciona permanentemente uma estrela da respectiva competição ao lado do clube.</p>
+        </div>
+        <button onclick="closeModal('rankingsModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-4 sm:px-6 pt-3 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <button onclick="renderRankingTab('supercup')" id="rkTab-supercup" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-900 cursor-pointer">🏆 Supercopa (Prata)</button>
+        <button onclick="renderRankingTab('amateurCup')" id="rkTab-amateurCup" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-950 cursor-pointer">🏅 Copa Amadora (Branca)</button>
+        <button onclick="renderRankingTab(1)" id="rkTab-1" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 cursor-pointer">🥇 Liga 1 (Ouro)</button>
+        <button onclick="renderRankingTab(2)" id="rkTab-2" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-orange-300 cursor-pointer">🥈 Liga 2 (Bronze)</button>
+        <button onclick="renderRankingTab(3)" id="rkTab-3" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-rose-400 cursor-pointer">🥉 Liga 3 (Vermelha)</button>
+        <button onclick="renderRankingTab(4)" id="rkTab-4" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-sky-400 cursor-pointer">🔵 Liga 4 (Azul)</button>
+        <button onclick="renderRankingTab(5)" id="rkTab-5" class="rk-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-600 cursor-pointer">🪵 Liga 5 (Madeira)</button>
+      </div>
+
+      <div id="rankingContentArea" class="p-4 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISUALIZAR TODAS AS 5 LIGAS -->
+  <div id="allLeaguesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🌐 Panorama das 5 Divisões (100 Clubes)</h2>
+          <p class="text-xs text-slate-400">Acompanhe a classificação e os goleiros sorteados em todas as ligas neste ano.</p>
+        </div>
+        <button onclick="closeModal('allLeaguesModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-4 sm:px-6 pt-3 flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button onclick="renderAllLeaguesTab(1)" id="alTab-1" class="al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">Liga 1 (Elite)</button>
+        <button onclick="renderAllLeaguesTab(2)" id="alTab-2" class="al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Liga 2</button>
+        <button onclick="renderAllLeaguesTab(3)" id="alTab-3" class="al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Liga 3</button>
+        <button onclick="renderAllLeaguesTab(4)" id="alTab-4" class="al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Liga 4</button>
+        <button onclick="renderAllLeaguesTab(5)" id="alTab-5" class="al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Liga 5 (Amadora)</button>
+      </div>
+
+      <div id="allLeaguesContent" class="p-4 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUPERCOPA (CHAVEAMENTO MATA-MATA PLAYOFFS) -->
+  <div id="supercupModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-600 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Torneio de Encerramento da Temporada</span>
+          <h2 class="font-display text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+            <span>🏆</span> <span>SUPERCOPA DOS CAMPEÕES — ANO <span id="scModalYear">1</span></span>
+          </h2>
+          <p class="text-xs text-slate-300">Os 8 melhores da Liga 1 disputam o título em mata-mata (Quartas, Semifinal e Final) por <strong class="text-emerald-400">$2.000.000</strong> e a <strong class="text-white">Estrela Prateada</strong>!</p>
+        </div>
+        <button onclick="closeModal('supercupModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="supercupBracketArea" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: COPA AMADORA (MATA-MATA PLAYOFFS 16 CLUBES LIGA 5) -->
+  <div id="amateurCupModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col border border-white/30 shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-white/80">Torneio da Liga 5 • Pós-Temporada</span>
+          <h2 class="font-display text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+            <span>🏅</span> <span>COPA AMADORA (1º AO 16º DA LIGA 5) — ANO <span id="acModalYear">1</span></span>
+          </h2>
+          <p class="text-xs text-slate-300">Os 16 melhores da Liga 5 disputam o mata-mata (Oitavas, Quartas, Semifinal e Final) por <strong class="text-emerald-400">$20.000</strong> e a <strong class="text-white">Estrela Branca</strong>!</p>
+        </div>
+        <button onclick="closeModal('amateurCupModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="amateurCupBracketArea" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESAFIO AMISTOSO ($30.000 • MUITO DIFÍCIL) -->
+  <div id="friendlyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-rose-500/40 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Prévia do Próximo Ano • Dificuldade Muito Difícil</span>
+          <h2 class="font-display text-xl sm:text-2xl font-black text-white">⚔️ DESAFIO AMISTOSO ($30.000)</h2>
+        </div>
+        <button onclick="closeModal('friendlyModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 mb-4">
+        Escolha um dos campeões da temporada para um amistoso de pênaltis em nível <strong class="text-rose-400">MUITO DIFÍCIL</strong>. Se vencer, você ganha <strong class="text-emerald-400">$30.000</strong>!
+      </p>
+
+      <div id="friendlyOpponentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: OPÇÕES / REINICIAR CARREIRA -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-slate-700 shadow-2xl">
+      <h2 class="font-display text-xl font-bold text-white mb-2">⚙️ Opções da Carreira</h2>
+      <p class="text-xs text-slate-400 mb-5">Seu progresso de 100 anos é salvo automaticamente no navegador.</p>
+      <div class="space-y-3">
+        <button onclick="closeModal('settingsModal')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">
+          Voltar ao Jogo
+        </button>
+        <button onclick="confirmResetCareer()" class="w-full py-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 font-semibold text-sm cursor-pointer">
+          🗑️ Apagar Progresso e Escolher Outro Clube (Ano 1)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / NOTIFICAÇÃO FLUTUANTE -->
+  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all">
+    <span id="toastIcon">⚽</span>
+    <span id="toastMessage">Mensagem</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+     *************************************************************************/
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Efeitos sonoros ativados' : 'Som desativado', soundEnabled ? '🔊' : '🔇');
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'whistle') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2850, now);
+          osc.frequency.setValueAtTime(2950, now + 0.08);
+          osc.frequency.setValueAtTime(2800, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'kick') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (type === 'goal') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.05);
+            osc.stop(now + 0.9);
+          });
+        } else if (type === 'save' || type === 'post') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'post' ? 'square' : 'sawtooth';
+          osc.frequency.setValueAtTime(type === 'post' ? 420 : 190, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.3);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        } else if (type === 'firework') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600 + Math.random() * 500, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 2. BANCO DE DADOS: 100 CLUBES COM ESCUDOS EXCLUSIVOS E 52 CHUTEIRAS
+     *************************************************************************/
+    const LEAGUE_CONFIG = {
+      1: { name: 'Liga 1 (Elite)', short: 'Liga 1', prize: 1000000, starColor: '#facc15', starName: 'Estrela Dourada', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+      2: { name: 'Liga 2 (Acesso)', short: 'Liga 2', prize: 500000, starColor: '#d97706', starName: 'Estrela de Bronze', badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-500/40' },
+      3: { name: 'Liga 3 (Nacional)', short: 'Liga 3', prize: 250000, starColor: '#f43f5e', starName: 'Estrela Vermelha', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
+      4: { name: 'Liga 4 (Regional)', short: 'Liga 4', prize: 100000, starColor: '#38bdf8', starName: 'Estrela Azul', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+      5: { name: 'Liga 5 (Amadora)', short: 'Liga 5', prize: 50000, starColor: '#92400e', starName: 'Estrela de Madeira', badgeClass: 'bg-amber-800/30 text-amber-500 border-amber-700/50' }
+    };
+
+    const CLUB_NAMES_POOL = [
+      // Liga 1 (20 clubes)
+      "Real Imperium", "Atlético Titan", "Estrela Dourada FC", "União Metropolitana", "Dynamo Valência",
+      "Sporting Ouro", "Olimpia Galáctica", "Cruzeiro do Sul", "Inter Continental", "Bayern Vitória",
+      "Palmeiras Real", "Santos Imperial", "Flamengo Unido", "Corinthians Elite", "Grêmio Soberano",
+      "São Paulo Apex", "Juventus Aurora", "Arsenal Vanguard", "Milan Majestade", "Porto Invicto",
+      // Liga 2 (20 clubes)
+      "Botafogo Estrela", "Vasco Navegantes", "Fluminense Tricolor", "Bahia Esquadrão", "Fortaleza Leão",
+      "Athletico Furação", "Coritiba Verde", "Goiás Esmeralda", "Ceará Alvinegro", "Sport Recife",
+      "Vitória Rubro", "Guarani Bugre", "Ponte Preta", "América Coelho", "Criciúma Tigre",
+      "Avaí Ilha", "Chapecoense Verde", "Juventude Serra", "Bragantino Touro", "Cuiabá Dourado",
+      // Liga 3 (20 clubes)
+      "Náutico Timbu", "Santa Cruz Cobra", "Remo Leão Azul", "Paysandu Lobo", "ABC Natal",
+      "América Natal", "Sampaio Bolívia", "Vila Nova Tigre", "Atlético Dragão", "Londrina Tubarão",
+      "Operário Fantasma", "Figueirense Furacão", "Joinville Tricolor", "Brasil Pelotas", "Caxias Grená",
+      "Ituano Galo", "Mirassol Leão", "Novorizontino", "Botafogo Ribeirão", "Ferroviária Locomotiva",
+      // Liga 4 (20 clubes)
+      "Portuguesa Lusa", "São Caetano Azulão", "Santo André Ramalhão", "São Bernardo Tigre", "Água Santa Netuno",
+      "Inter Limeira", "XV Piracicaba", "Comercial Leão", "Noroeste Bauru", "Marília Tigre",
+      "Oeste Rubrão", "Portuguesa Santista", "Juventus Mooca", "Nacional SP", "Taubaté Burro",
+      "São José Águia", "Bangu Castor", "Madureira Tricolor", "Volta Redonda", "Boavista Saquarema",
+      // Liga 5 - Amadora (20 clubes)
+      "Vila Esperança FC", "Estrela do Bairro", "Unidos da Várzea", "Atlético Horizonte", "Real Periferia",
+      "Independente Sul", "Juventude Nova", "Força Jovem FC", "Aliança Comunitária", "Sol Nascente EC",
+      "Pedreira United", "Bela Vista FC", "Ribeirão Atlético", "Campo Grande FC", "Morro Azul EC",
+      "Pioneiros da Bola", "Guardiões do Vale", "Nova Era Futebol", "Fênix Amador FC", "Relâmpago FC"
+    ];
+
+    const COLOR_PALETTES = [
+      ['#ef4444', '#ffffff', '#111827'], ['#2563eb', '#ffffff', '#facc15'], ['#10b981', '#ffffff', '#064e3b'],
+      ['#f59e0b', '#111827', '#ffffff'], ['#8b5cf6', '#ffffff', '#fde047'], ['#ec4899', '#111827', '#ffffff'],
+      ['#06b6d4', '#0f172a', '#ffffff'], ['#dc2626', '#111827', '#facc15'], ['#16a34a', '#facc15', '#ffffff'],
+      ['#1d4ed8', '#ef4444', '#ffffff'], ['#334155', '#38bdf8', '#ffffff'], ['#7c2d12', '#fef3c7', '#f59e0b'],
+      ['#be123c', '#fda4af', '#111827'], ['#047857', '#a7f3d0', '#111827'], ['#4338ca', '#c7d2fe', '#facc15'],
+      ['#b45309', '#ffffff', '#1e293b'], ['#0f766e', '#ffffff', '#fde047'], ['#6d28d9', '#ffffff', '#10b981'],
+      ['#991b1b', '#ffffff', '#94a3b8'], ['#1e3a8a', '#f97316', '#ffffff']
+    ];
+
+    function generateAll100Clubs() {
+      const clubs = [];
+      for (let i = 0; i < 100; i++) {
+        const name = CLUB_NAMES_POOL[i];
+        const palette = COLOR_PALETTES[(i * 7 + Math.floor(i / 5)) % COLOR_PALETTES.length];
+        const shapeType = i % 6;
+        const patternType = (i * 3) % 5;
+        const words = name.replace(/FC|EC/g, '').trim().split(' ');
+        const initials = words.length > 1
+          ? (words[0][0] + words[1][0]).toUpperCase()
+          : name.slice(0, 2).toUpperCase();
+
+        clubs.push({
+          id: i + 1,
+          name,
+          initials,
+          primary: palette[0],
+          secondary: palette[1],
+          accent: palette[2],
+          shapeType,
+          patternType,
+          league: Math.floor(i / 20) + 1,
+          gkDifficulty: 'easy'
+        });
+      }
+      return clubs;
+    }
+
+    function getClubLogoSVG(club, sizeClass = "w-full h-full") {
+      if (!club) return '';
+      const uid = `clip_${club.id}_${Math.floor(Math.random() * 100000)}`;
+      let shapePath = '';
+      if (club.shapeType === 0) {
+        shapePath = `<path d="M12 6 L52 6 L52 30 C52 46 32 58 32 58 C32 58 12 46 12 30 Z" />`;
+      } else if (club.shapeType === 1) {
+        shapePath = `<circle cx="32" cy="32" r="26" />`;
+      } else if (club.shapeType === 2) {
+        shapePath = `<polygon points="32,4 58,32 32,60 6,32" />`;
+      } else if (club.shapeType === 3) {
+        shapePath = `<polygon points="32,5 55,18 55,46 32,59 9,46 9,18" />`;
+      } else if (club.shapeType === 4) {
+        shapePath = `<path d="M10 10 Q32 4 54 10 L50 38 Q32 58 32 58 Q32 58 14 38 Z" />`;
+      } else {
+        shapePath = `<path d="M14 6 L50 6 L54 28 L32 58 L10 28 Z" />`;
+      }
+
+      let patternSVG = '';
+      if (club.patternType === 0) {
+        patternSVG = `
+          <rect x="20" y="0" width="8" height="64" fill="${club.secondary}" />
+          <rect x="36" y="0" width="8" height="64" fill="${club.secondary}" />
+        `;
+      } else if (club.patternType === 1) {
+        patternSVG = `<polygon points="0,48 48,0 64,0 64,16 16,64 0,64" fill="${club.secondary}" />`;
+      } else if (club.patternType === 2) {
+        patternSVG = `<rect x="32" y="0" width="32" height="64" fill="${club.secondary}" />`;
+      } else if (club.patternType === 3) {
+        patternSVG = `
+          <rect x="27" y="0" width="10" height="64" fill="${club.secondary}" />
+          <rect x="0" y="27" width="64" height="10" fill="${club.secondary}" />
+        `;
+      } else {
+        patternSVG = `<circle cx="32" cy="32" r="15" fill="${club.secondary}" />`;
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" class="${sizeClass} drop-shadow-md">
+          <defs>
+            <clipPath id="${uid}">
+              ${shapePath}
+            </clipPath>
+          </defs>
+          <g clip-path="url(#${uid})">
+            <rect x="0" y="0" width="64" height="64" fill="${club.primary}" />
+            ${patternSVG}
+          </g>
+          <g fill="none" stroke="${club.accent}" stroke-width="3">
+            ${shapePath}
+          </g>
+          <rect x="17" y="23" width="30" height="18" rx="4" fill="rgba(15,23,42,0.82)" />
+          <text x="32" y="36" text-anchor="middle" fill="#ffffff" font-family="Chakra Petch, sans-serif" font-weight="800" font-size="13">${club.initials}</text>
+        </svg>
+      `;
+    }
+
+    function getStarSVG(color, size = 16) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block drop-shadow">
+          <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"
+            fill="${color}" stroke="rgba(0,0,0,0.45)" stroke-width="1.2" />
+        </svg>
+      `;
+    }
+
+    function generate52Boots() {
+      const prefixes = [
+        "Várzea Classic", "Asfalto Pro", "Grama Sintética", "Veloz Start", "Chute Certeiro",
+        "Impacto Urbano", "Tornado Light", "Raio Azul", "Chama Rubra", "Sombra Noturna",
+        "Mercúrio X1", "Phantom Strike", "Predator V2", "Nitro Boost", "Titânio Grip",
+        "Viper Verde", "Cobra Coral", "Falcão Dourado", "Tigre de Bengala", "Pantera Negra",
+        "Relâmpago Z", "Tempestade Pro", "Fúria Escarlate", "Gladiador Aço", "Centurião",
+        "Samurai Blade", "Ninja Stealth", "Dragão Imperial", "Fênix Flamejante", "Grifo Real",
+        "Meteoro X", "Cometa Halley", "Supernova", "Nebulosa", "Pulsar Quântico",
+        "Cyber Neon", "Holograma V8", "Titã Colosso", "Hércules", "Apolo Solar",
+        "Zeus Trovão", "Poseidon Maré", "Ares Guerra", "Olimpo Supremo", "Excalibur",
+        "Diamante Azul", "Rubi Sangue", "Esmeralda Real", "Platina Pura", "Ouro Maciço 24K",
+        "Infinity Cosmic", "Lenda Eterna 100"
+      ];
+
+      const bootColors = [
+        ['#64748b', '#e2e8f0'], ['#475569', '#38bdf8'], ['#166534', '#86efac'], ['#1e40af', '#93c5fd'],
+        ['#991b1b', '#fca5a5'], ['#3f3f46', '#facc15'], ['#0f766e', '#5eead4'], ['#0284c7', '#ffffff'],
+        ['#dc2626', '#fde047'], ['#18181b', '#a855f7'], ['#2563eb', '#f97316'], ['#059669', '#fef08a'],
+        ['#7c2d12', '#fdba74'], ['#4f46e5', '#38bdf8'], ['#334155', '#f43f5e'], ['#15803d', '#ffffff'],
+        ['#ea580c', '#111827'], ['#ca8a04', '#ffffff'], ['#b45309', '#fde68a'], ['#09090b', '#ef4444'],
+        ['#3b82f6', '#fde047'], ['#6d28d9', '#f472b6'], ['#be123c', '#ffffff'], ['#475569', '#34d399'],
+        ['#92400e', '#fbbf24'], ['#1e293b', '#e11d48'], ['#0f172a', '#22d3ee'], ['#b91c1c', '#facc15'],
+        ['#f97316', '#fef08a'], ['#7e22ce', '#fde047'], ['#1d4ed8', '#38bdf8'], ['#0d9488', '#ffffff'],
+        ['#db2777', '#fbcfe8'], ['#4338ca', '#a5b4fc'], ['#111827', '#10b981'], ['#06b6d4', '#f43f5e'],
+        ['#8b5cf6', '#38bdf8'], ['#52525b', '#f59e0b'], ['#9a3412', '#fed7aa'], ['#eab308', '#ffffff'],
+        ['#2563eb', '#facc15'], ['#0891b2', '#cffafe'], ['#991b1b', '#111827'], ['#d97706', '#fef3c7'],
+        ['#374151', '#60a5fa'], ['#38bdf8', '#ffffff'], ['#e11d48', '#ffe4e6'], ['#10b981', '#ecfdf5'],
+        ['#cbd5e1', '#ffffff'], ['#facc15', '#fef08a'], ['#a855f7', '#22d3ee'], ['#fbbf24', '#ef4444']
+      ];
+
+      return prefixes.map((name, idx) => {
+        const price = idx === 0 ? 0 : Math.round((15000 * Math.pow(1.132, idx)) / 1000) * 1000;
+        const power = 60 + idx * 2;
+        return {
+          id: idx + 1,
+          name,
+          price,
+          power,
+          primary: bootColors[idx][0],
+          accent: bootColors[idx][1]
+        };
+      });
+    }
+
+    function getBootSVG(boot, sizeClass = "w-10 h-10") {
+      return `
+        <svg viewBox="0 0 64 40" class="${sizeClass}">
+          <rect x="12" y="31" width="4" height="5" rx="1" fill="#cbd5e1" />
+          <rect x="24" y="31" width="4" height="5" rx="1" fill="#cbd5e1" />
+          <rect x="42" y="31" width="4" height="5" rx="1" fill="#cbd5e1" />
+          <rect x="52" y="31" width="4" height="5" rx="1" fill="#cbd5e1" />
+          <path d="M8 29 L58 29 Q60 32 56 32 L10 32 Q7 32 8 29 Z" fill="#1e293b" />
+          <path d="M10 12 L22 12 L28 19 L54 22 Q60 24 58 29 L9 29 Q7 20 10 12 Z" fill="${boot.primary}" stroke="#0f172a" stroke-width="1.5" />
+          <path d="M26 20 L38 29 M33 20 L45 29" stroke="${boot.accent}" stroke-width="3" stroke-linecap="round" />
+          <path d="M27 17 L34 19" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    const ALL_BOOTS = generate52Boots();
+
+    /*************************************************************************
+     * 3. ESTADO GLOBAL DO JOGO (SALVO EM LOCALSTORAGE)
+     *************************************************************************/
+    const SAVE_KEY = 'penalty_dynasty_100y_v2';
+    let gameState = null;
+
+    function createInitialState(selectedClubId) {
+      const clubs = generateAll100Clubs();
+      const state = {
+        year: 1,
+        maxYears: 100,
+        playerClubId: selectedClubId,
+        money: 10000,
+        ownedBoots: [1],
+        equippedBootId: 1,
+        clubs: clubs,
+        phase: 'league',
+        currentRound: 1,
+        totalRounds: 19,
+        schedules: {},
+        standings: {},
+        supercup: null,
+        amateurCup: null,
+        friendlyDoneYear: null,
+        rankings: {
+          supercup: {},
+          amateurCup: {},
+          1: {},
+          2: {},
+          3: {},
+          4: {},
+          5: {}
+        },
+        lastSeasonSummary: null
+      };
+
+      setupNewSeason(state);
+      return state;
+    }
+
+    function setupNewSeason(state) {
+      state.phase = 'league';
+      state.currentRound = 1;
+      state.schedules = {};
+      state.standings = {};
+      state.supercup = null;
+      state.amateurCup = null;
+
+      for (let lg = 1; lg <= 5; lg++) {
+        const leagueClubs = state.clubs.filter(c => c.league === lg);
+        const shuffled = [...leagueClubs].sort(() => Math.random() - 0.5);
+        shuffled.forEach((club, idx) => {
+          if (idx < 3) club.gkDifficulty = 'hard';
+          else if (idx < 10) club.gkDifficulty = 'medium';
+          else club.gkDifficulty = 'easy';
+        });
+
+        state.standings[lg] = leagueClubs.map(c => ({
+          clubId: c.id,
+          pts: 0,
+          played: 0,
+          won: 0,
+          lost: 0,
+          gf: 0,
+          ga: 0
+        }));
+
+        state.schedules[lg] = generateRoundRobin(leagueClubs.map(c => c.id));
+      }
+    }
+
+    function generateRoundRobin(teamIds) {
+      const teams = [...teamIds];
+      const numTeams = teams.length;
+      const rounds = [];
+      for (let r = 0; r < numTeams - 1; r++) {
+        const matches = [];
+        for (let i = 0; i < numTeams / 2; i++) {
+          const home = teams[i];
+          const away = teams[numTeams - 1 - i];
+          matches.push({ home, away, played: false, homeGoals: 0, awayGoals: 0 });
+        }
+        rounds.push(matches);
+        const last = teams.pop();
+        teams.splice(1, 0, last);
+      }
+      return rounds;
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          gameState = JSON.parse(raw);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function confirmResetCareer() {
+      localStorage.removeItem(SAVE_KEY);
+      gameState = null;
+      closeModal('settingsModal');
+      document.getElementById('mainHeader').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      renderStarterClubs(1);
+      showToast('Carreira reiniciada! Escolha qualquer clube das 5 ligas.', '🔄');
+    }
+
+    /*************************************************************************
+     * 4. AUXILIARES DE DADOS E FORMATAÇÃO
+     *************************************************************************/
+    function getClub(id) {
+      return gameState.clubs.find(c => c.id === id);
+    }
+
+    function getEquippedBoot() {
+      return ALL_BOOTS.find(b => b.id === gameState.equippedBootId) || ALL_BOOTS[0];
+    }
+
+    function formatMoney(val) {
+      return '$' + val.toLocaleString('pt-BR');
+    }
+
+    function getDifficultyBadgeHTML(diff) {
+      if (diff === 'hard') {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">🔥 DIFÍCIL</span>`;
+      } else if (diff === 'medium') {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚡ MÉDIO</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🛡️ FÁCIL</span>`;
+    }
+
+    function sortStandings(lg) {
+      gameState.standings[lg].sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        const gdA = a.gf - a.ga;
+        const gdB = b.gf - b.ga;
+        if (gdB !== gdA) return gdB - gdA;
+        return b.gf - a.gf;
+      });
+    }
+
+    function showToast(msg, icon = '⚽') {
+      const el = document.getElementById('toastNotification');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function openModal(id) {
+      if (id === 'shopModal') renderShopModal();
+      if (id === 'rankingsModal') renderRankingTab('supercup');
+      if (id === 'allLeaguesModal') renderAllLeaguesTab(getClub(gameState.playerClubId).league);
+      if (id === 'supercupModal') renderSupercupModal();
+      if (id === 'amateurCupModal') renderAmateurCupModal();
+      if (id === 'friendlyModal') renderFriendlyModal();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 5. TELA INICIAL E DASHBOARD
+     *************************************************************************/
+    function renderStarterClubs(leagueNum = 1) {
+      document.querySelectorAll('.start-lg-tab').forEach(btn => {
+        btn.className = 'start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+      });
+      const activeTab = document.getElementById(`startLgTab-${leagueNum}`);
+      if (activeTab) {
+        activeTab.className = 'start-lg-tab px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-emerald-500 text-slate-950 transition cursor-pointer';
+      }
+
+      const lgCfg = LEAGUE_CONFIG[leagueNum];
+      const prizeBadge = document.getElementById('starterLeaguePrizeBadge');
+      if (prizeBadge) {
+        prizeBadge.textContent = `Prêmio ${lgCfg.short}: ${formatMoney(lgCfg.prize)} + ${lgCfg.starName}`;
+      }
+
+      const tempClubs = generateAll100Clubs().filter(c => c.league === leagueNum);
+      const grid = document.getElementById('starterClubsGrid');
+      grid.innerHTML = tempClubs.map(club => `
+        <button onclick="startNewCareer(${club.id})" class="group bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/60 rounded-2xl p-3 flex flex-col items-center text-center transition-all hover:-translate-y-1 shadow-md cursor-pointer">
+          <div class="w-full flex items-center justify-between text-[10px] text-slate-400 mb-1">
+            <span class="px-1.5 py-0.5 rounded bg-slate-950/80 border border-slate-800 font-semibold">${lgCfg.short}</span>
+            <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background:${club.primary}"></span>
+          </div>
+          <div class="w-14 h-14 mb-2 group-hover:scale-110 transition-transform">
+            ${getClubLogoSVG(club)}
+          </div>
+          <div class="font-display font-bold text-xs sm:text-sm text-white leading-tight line-clamp-1">${club.name}</div>
+          <span class="mt-1.5 text-[10px] font-semibold text-emerald-400 opacity-80 group-hover:opacity-100">Selecionar ➔</span>
+        </button>
+      `).join('');
+    }
+
+    function startNewCareer(clubId) {
+      initAudio();
+      gameState = createInitialState(clubId);
+      saveGame();
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('mainHeader').classList.remove('hidden');
+      document.getElementById('dashboardScreen').classList.remove('hidden');
+      updateDashboardUI();
+      showToast(`Bem-vindo ao ${getClub(clubId).name}! Boa sorte nos 100 anos!`, '🏆');
+    }
+
+    function updateDashboardUI() {
+      if (!gameState) return;
+      const playerClub = getClub(gameState.playerClubId);
+      const lg = playerClub.league;
+      const lgCfg = LEAGUE_CONFIG[lg];
+      const boot = getEquippedBoot();
+
+      document.getElementById('headerClubLogo').innerHTML = getClubLogoSVG(playerClub);
+      document.getElementById('headerClubName').textContent = playerClub.name;
+      const badge = document.getElementById('headerLeagueBadge');
+      badge.textContent = lgCfg.short;
+      badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full border ${lgCfg.badgeClass}`;
+      document.getElementById('headerYear').textContent = gameState.year;
+      document.getElementById('headerMoney').textContent = formatMoney(gameState.money);
+      document.getElementById('headerBootIcon').innerHTML = getBootSVG(boot, 'w-7 h-5');
+      document.getElementById('headerBootPower').textContent = `Nv.${boot.id} (${boot.power})`;
+
+      if (gameState.phase === 'league') {
+        document.getElementById('headerPhase').textContent = `Rodada ${gameState.currentRound}/${gameState.totalRounds}`;
+      } else if (gameState.phase === 'amateur_cup') {
+        document.getElementById('headerPhase').textContent = `Copa Amadora (Playoffs)`;
+      } else if (gameState.phase === 'supercup') {
+        document.getElementById('headerPhase').textContent = `Supercopa (Playoffs)`;
+      } else if (gameState.phase === 'year_end') {
+        document.getElementById('headerPhase').textContent = `Fim do Ano ${gameState.year}`;
+      } else {
+        document.getElementById('headerPhase').textContent = `Carreira 100 Anos Concluída!`;
+      }
+
+      document.getElementById('playerEquipCard').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-12 bg-slate-950 rounded-xl p-1.5 border border-slate-800 flex items-center justify-center">
+            ${getBootSVG(boot, 'w-12 h-8')}
+          </div>
+          <div class="flex-1">
+            <div class="text-[11px] text-sky-400 font-bold uppercase">Chuteira #${boot.id} de 52</div>
+            <div class="font-display font-bold text-sm text-white">${boot.name}</div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width: ${Math.min(100, Math.round((boot.power / 162) * 100))}%"></div>
+              </div>
+              <span class="text-xs font-bold text-emerald-300">Força ${boot.power}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      sortStandings(lg);
+      document.getElementById('currentLeagueTitle').innerHTML = `
+        <span>${lgCfg.name}</span>
+        <span class="text-xs font-normal text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+          Campeão: ${formatMoney(lgCfg.prize)} + ${lgCfg.starName}
+        </span>
+      `;
+
+      const tbody = document.getElementById('leagueTableBody');
+      tbody.innerHTML = gameState.standings[lg].map((row, idx) => {
+        const club = getClub(row.clubId);
+        const isPlayer = club.id === playerClub.id;
+        const pos = idx + 1;
+        let zoneClass = '';
+        let posBadge = `<span class="text-slate-400 font-bold">${pos}</span>`;
+
+        if (lg > 1 && pos <= 4) {
+          zoneClass = 'bg-emerald-950/25';
+          posBadge = `<span class="inline-block w-6 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-xs">${pos}</span>`;
+        } else if (lg === 1 && pos <= 8) {
+          zoneClass = 'bg-sky-950/25';
+          posBadge = `<span class="inline-block w-6 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-xs">${pos}</span>`;
+        } else if (lg < 5 && pos >= 17) {
+          zoneClass = 'bg-rose-950/25';
+          posBadge = `<span class="inline-block w-6 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-xs">${pos}</span>`;
+        }
+
+        if (isPlayer) {
+          zoneClass += ' ring-1 ring-inset ring-emerald-400/60 bg-emerald-900/20';
+        }
+
+        const gd = row.gf - row.ga;
+        return `
+          <tr class="${zoneClass} hover:bg-slate-800/40 transition">
+            <td class="py-2 px-2 text-center">${posBadge}</td>
+            <td class="py-2 px-2">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 flex-shrink-0">${getClubLogoSVG(club)}</div>
+                <span class="font-semibold ${isPlayer ? 'text-emerald-300 font-bold' : 'text-slate-200'} truncate max-w-[130px] sm:max-w-[200px]">
+                  ${club.name} ${isPlayer ? '(Você)' : ''}
+                </span>
+              </div>
+            </td>
+            <td class="py-2 px-2 text-center">${getDifficultyBadgeHTML(club.gkDifficulty)}</td>
+            <td class="py-2 px-2 text-center font-display font-bold text-white">${row.pts}</td>
+            <td class="py-2 px-2 text-center text-slate-400">${row.played}</td>
+            <td class="py-2 px-2 text-center text-emerald-400">${row.won}</td>
+            <td class="py-2 px-2 text-center text-rose-400">${row.lost}</td>
+            <td class="py-2 px-2 text-center text-slate-400 hidden sm:table-cell">${row.gf}</td>
+            <td class="py-2 px-2 text-center text-slate-400 hidden sm:table-cell">${row.ga}</td>
+            <td class="py-2 px-2 text-center font-medium ${gd >= 0 ? 'text-slate-300' : 'text-rose-400'}">${gd > 0 ? '+' + gd : gd}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderActionBanner();
+      renderLastSeasonSummary();
+    }
+
+    function renderLastSeasonSummary() {
+      const container = document.getElementById('lastSeasonChampionsList');
+      if (!gameState.lastSeasonSummary) return;
+      const sum = gameState.lastSeasonSummary;
+      const scClub = sum.supercupChampionId ? getClub(sum.supercupChampionId) : null;
+      const acClub = sum.amateurCupChampionId ? getClub(sum.amateurCupChampionId) : null;
+      let html = '';
+      if (scClub) {
+        html += `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700 p-2 rounded-xl">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5">${getClubLogoSVG(scClub)}</div>
+              <span class="font-bold text-white">${scClub.name}</span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1">Supercopa ${getStarSVG('#e2e8f0', 13)}</span>
+          </div>
+        `;
+      }
+      if (acClub) {
+        html += `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-white/20 p-2 rounded-xl">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5">${getClubLogoSVG(acClub)}</div>
+              <span class="font-bold text-white">${acClub.name}</span>
+            </div>
+            <span class="text-[11px] font-bold text-white flex items-center gap-1">Copa Amadora ${getStarSVG('#ffffff', 13)}</span>
+          </div>
+        `;
+      }
+      for (let lg = 1; lg <= 5; lg++) {
+        const c = getClub(sum.leagueChampions[lg]);
+        html += `
+          <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded-xl">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5">${getClubLogoSVG(c)}</div>
+              <span class="text-slate-200 font-medium">${c.name}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1">Liga ${lg} ${getStarSVG(LEAGUE_CONFIG[lg].starColor, 13)}</span>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderActionBanner() {
+      const container = document.getElementById('actionBannerContent');
+      const playerClub = getClub(gameState.playerClubId);
+      const lg = playerClub.league;
+
+      if (gameState.phase === 'league') {
+        const roundIdx = gameState.currentRound - 1;
+        const roundMatches = gameState.schedules[lg][roundIdx];
+        const playerMatch = roundMatches.find(m => m.home === playerClub.id || m.away === playerClub.id);
+        const oppId = playerMatch.home === playerClub.id ? playerMatch.away : playerMatch.home;
+        const oppClub = getClub(oppId);
+
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2 bg-slate-950/90 p-3 rounded-2xl border border-slate-800">
+                <div class="w-12 h-12">${getClubLogoSVG(playerClub)}</div>
+                <span class="font-display font-black text-slate-500 text-lg">VS</span>
+                <div class="w-12 h-12">${getClubLogoSVG(oppClub)}</div>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Rodada ${gameState.currentRound} de ${gameState.totalRounds}</span>
+                  ${getDifficultyBadgeHTML(oppClub.gkDifficulty)}
+                </div>
+                <h3 class="font-display text-lg sm:text-2xl font-bold text-white mt-0.5">
+                  ${playerClub.name} <span class="text-slate-400 font-normal">x</span> ${oppClub.name}
+                </h3>
+                <p class="text-xs text-slate-400">Sequência de 5 pênaltis • Cada gol vale 1 ponto • Defesa do goleiro vale 1 ponto</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
+              <button onclick="simulateSingleRound()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+                ⏩ Simular Rodada
+              </button>
+              <button onclick="simulateRestOfLeague()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+                ⏭️ Simular Liga Inteira
+              </button>
+              <button onclick="startPlayerLeagueMatch()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg glow-emerald transition cursor-pointer">
+                ⚽ BATER PÊNALTIS!
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (gameState.phase === 'amateur_cup') {
+        const ac = gameState.amateurCup;
+        const stageNames = { r16: 'Oitavas de Final (16 Clubes)', qf: 'Quartas de Final (8 Clubes)', sf: 'Semifinal (4 Clubes)', final: 'Grande Final (2 Clubes)' };
+        const playerMatch = findPlayerAmateurCupMatch();
+
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-slate-950 font-bold text-xs uppercase mb-1">
+                🏅 Copa Amadora ($20.000) • Top 16 da Liga 5 • Ano ${gameState.year}
+              </span>
+              <h3 class="font-display text-xl sm:text-2xl font-black text-white">
+                Fase Atual: ${stageNames[ac.stage]}
+              </h3>
+              <p class="text-xs text-slate-300 mt-0.5">
+                ${playerMatch
+                  ? `Seu clube está na Copa Amadora contra <strong class="text-amber-300">${getClub(playerMatch.home === playerClub.id ? playerMatch.away : playerMatch.home).name}</strong>!`
+                  : `Os 16 primeiros da Liga 5 disputam o título de $20.000 e a Estrela Branca após a Liga 5.`}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="openModal('amateurCupModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-bold text-xs sm:text-sm cursor-pointer">
+                📋 Ver Chaveamento
+              </button>
+              ${playerMatch ? `
+                <button onclick="startPlayerAmateurCupMatch()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-white to-slate-200 hover:brightness-105 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg cursor-pointer">
+                  ⚽ JOGAR COPA AMADORA!
+                </button>
+              ` : `
+                <button onclick="advanceAmateurCupStage()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg cursor-pointer">
+                  ⏩ Simular Fase da Copa Amadora
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (gameState.phase === 'supercup') {
+        const sc = gameState.supercup;
+        const stageNames = { qf: 'Quartas de Final (8 Clubes)', sf: 'Semifinal (4 Clubes)', final: 'Grande Final (2 Clubes)' };
+        const playerMatch = findPlayerSupercupMatch();
+
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-950 font-bold text-xs uppercase mb-1">
+                🏆 Mata-Mata da Supercopa ($2.000.000) • Ano ${gameState.year}
+              </span>
+              <h3 class="font-display text-xl sm:text-2xl font-black text-white">
+                Fase Atual: ${stageNames[sc.stage]}
+              </h3>
+              <p class="text-xs text-slate-300 mt-0.5">
+                ${playerMatch
+                  ? `Seu clube está na disputa contra <strong class="text-amber-300">${getClub(playerMatch.home === playerClub.id ? playerMatch.away : playerMatch.home).name}</strong>!`
+                  : `Os 8 melhores da Liga 1 estão disputando o prêmio de $2.000.000 e a Estrela Prateada!`}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="openModal('supercupModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-bold text-xs sm:text-sm cursor-pointer">
+                📋 Ver Chaveamento
+              </button>
+              ${playerMatch ? `
+                <button onclick="startPlayerSupercupMatch()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg cursor-pointer">
+                  ⚽ JOGAR PLAYOFF!
+                </button>
+              ` : `
+                <button onclick="advanceSupercupStage()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg cursor-pointer">
+                  ⏩ Simular Fase da Supercopa
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (gameState.phase === 'year_end') {
+        const nextYear = gameState.year + 1;
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs uppercase mb-1">
+                ✅ Temporada ${gameState.year} Encerrada!
+              </span>
+              <h3 class="font-display text-xl sm:text-2xl font-black text-white">
+                Promoções, Rebaixamentos e Supercopa Concluídos!
+              </h3>
+              <p class="text-xs text-slate-300 mt-0.5">
+                Pronto para avançar ao Ano ${nextYear} de 100?
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="openModal('supercupModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-xs sm:text-sm cursor-pointer">
+                🏆 Ver Supercopa
+              </button>
+              <button onclick="openModal('amateurCupModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-display font-bold text-xs sm:text-sm cursor-pointer">
+                🏅 Ver Copa Amadora
+              </button>
+              ${gameState.year < gameState.maxYears ? `
+                <button onclick="openModal('friendlyModal')" class="px-5 py-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-display font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
+                  ⚔️ DESAFIO AMISTOSO ($30K)
+                </button>
+                <button onclick="startNextYear()" class="px-6 py-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 hover:brightness-110 text-slate-950 font-display font-black text-sm sm:text-base shadow-xl glow-emerald cursor-pointer">
+                  🚀 COMEÇAR PRÓXIMO ANO (ANO ${nextYear})
+                </button>
+              ` : `
+                <div class="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-display font-black text-sm">
+                  👑 LENDA DOS 100 ANOS COMPLETA!
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /*************************************************************************
+     * 6. MOTOR DE SIMULAÇÃO DE PARTIDAS DA IA E PROGRESSÃO DAS LIGAS
+     *************************************************************************/
+    function simulateAiPenaltyShootout(homeId, awayId) {
+      const home = getClub(homeId);
+      const away = getClub(awayId);
+      const diffBonus = { easy: 0.58, medium: 0.65, hard: 0.72 };
+      const homeChance = diffBonus[home.gkDifficulty] || 0.62;
+      const awayChance = diffBonus[away.gkDifficulty] || 0.62;
+
+      let hGoals = 0;
+      let aGoals = 0;
+
+      for (let i = 0; i < 5; i++) {
+        if (Math.random() < homeChance) hGoals++;
+        if (Math.random() < awayChance) aGoals++;
+      }
+
+      let safety = 0;
+      while (hGoals === aGoals && safety < 20) {
+        if (Math.random() < homeChance) hGoals++;
+        if (Math.random() < awayChance) aGoals++;
+        safety++;
+      }
+      if (hGoals === aGoals) hGoals++;
+
+      return { homeGoals: hGoals, awayGoals: aGoals };
+    }
+
+    function recordLeagueMatchResult(lg, match, homeGoals, awayGoals) {
+      match.played = true;
+      match.homeGoals = homeGoals;
+      match.awayGoals = awayGoals;
+
+      const homeRow = gameState.standings[lg].find(r => r.clubId === match.home);
+      const awayRow = gameState.standings[lg].find(r => r.clubId === match.away);
+
+      homeRow.played++;
+      awayRow.played++;
+      homeRow.gf += homeGoals;
+      homeRow.ga += awayGoals;
+      awayRow.gf += awayGoals;
+      awayRow.ga += homeGoals;
+
+      if (homeGoals > awayGoals) {
+        homeRow.won++;
+        homeRow.pts += 3;
+        awayRow.lost++;
+      } else {
+        awayRow.won++;
+        awayRow.pts += 3;
+        homeRow.lost++;
+      }
+    }
+
+    function simulateAllOtherMatchesInCurrentRound(skipPlayerMatch = false) {
+      const roundIdx = gameState.currentRound - 1;
+      for (let lg = 1; lg <= 5; lg++) {
+        const matches = gameState.schedules[lg][roundIdx];
+        matches.forEach(m => {
+          if (m.played) return;
+          if (skipPlayerMatch && (m.home === gameState.playerClubId || m.away === gameState.playerClubId)) return;
+          const res = simulateAiPenaltyShootout(m.home, m.away);
+          recordLeagueMatchResult(lg, m, res.homeGoals, res.awayGoals);
+        });
+        sortStandings(lg);
+      }
+    }
+
+    function advanceRoundOrFinishLeagues() {
+      if (gameState.currentRound < gameState.totalRounds) {
+        gameState.currentRound++;
+        saveGame();
+        updateDashboardUI();
+      } else {
+        concludeAll5Leagues();
+      }
+    }
+
+    function simulateSingleRound() {
+      simulateAllOtherMatchesInCurrentRound(false);
+      showToast(`Rodada ${gameState.currentRound} simulada em todas as 5 ligas!`, '⏩');
+      advanceRoundOrFinishLeagues();
+    }
+
+    function simulateRestOfLeague() {
+      while (gameState.phase === 'league' && gameState.currentRound <= gameState.totalRounds) {
+        simulateAllOtherMatchesInCurrentRound(false);
+        if (gameState.currentRound < gameState.totalRounds) {
+          gameState.currentRound++;
+        } else {
+          concludeAll5Leagues();
+          break;
+        }
+      }
+    }
+
+    function concludeAll5Leagues() {
+      const leagueChampions = {};
+      let playerWonLeague = null;
+
+      for (let lg = 1; lg <= 5; lg++) {
+        sortStandings(lg);
+        const champId = gameState.standings[lg][0].clubId;
+        leagueChampions[lg] = champId;
+        gameState.rankings[lg][champId] = (gameState.rankings[lg][champId] || 0) + 1;
+
+        if (champId === gameState.playerClubId) {
+          playerWonLeague = lg;
+          gameState.money += LEAGUE_CONFIG[lg].prize;
+        }
+      }
+
+      gameState.lastSeasonSummary = {
+        year: gameState.year,
+        leagueChampions,
+        supercupChampionId: null,
+        amateurCupChampionId: null
+      };
+
+      const top16Liga5 = gameState.standings[5].slice(0, 16).map(r => r.clubId);
+      gameState.amateurCup = {
+        stage: 'r16',
+        r16: [
+          { home: top16Liga5[0], away: top16Liga5[15], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[7], away: top16Liga5[8], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[3], away: top16Liga5[12], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[4], away: top16Liga5[11], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[1], away: top16Liga5[14], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[6], away: top16Liga5[9], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[2], away: top16Liga5[13], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top16Liga5[5], away: top16Liga5[10], played: false, homeGoals: 0, awayGoals: 0, winner: null }
+        ],
+        qf: [],
+        sf: [],
+        final: [],
+        championId: null
+      };
+
+      const top8Liga1 = gameState.standings[1].slice(0, 8).map(r => r.clubId);
+      gameState.supercup = {
+        stage: 'qf',
+        qf: [
+          { home: top8Liga1[0], away: top8Liga1[7], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top8Liga1[3], away: top8Liga1[4], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top8Liga1[1], away: top8Liga1[6], played: false, homeGoals: 0, awayGoals: 0, winner: null },
+          { home: top8Liga1[2], away: top8Liga1[5], played: false, homeGoals: 0, awayGoals: 0, winner: null }
+        ],
+        sf: [],
+        final: [],
+        championId: null
+      };
+
+      gameState.phase = 'amateur_cup';
+      saveGame();
+      updateDashboardUI();
+
+      if (playerWonLeague) {
+        triggerChampionCelebration({
+          title: `CAMPEÃO DA ${LEAGUE_CONFIG[playerWonLeague].name.toUpperCase()}`,
+          club: getClub(gameState.playerClubId),
+          prize: LEAGUE_CONFIG[playerWonLeague].prize,
+          starColor: LEAGUE_CONFIG[playerWonLeague].starColor,
+          starName: LEAGUE_CONFIG[playerWonLeague].starName
+        });
+      } else {
+        showToast('Liga 5 encerrada! Começa agora a Copa Amadora ($20.000) com os 16 primeiros!', '🏅');
+      }
+    }
+
+    /*************************************************************************
+     * 7. COPA AMADORA (MATA-MATA 16 CLUBES) & SUPERCOPA (8 CLUBES)
+     *************************************************************************/
+    function findPlayerAmateurCupMatch() {
+      const ac = gameState.amateurCup;
+      if (!ac || ac.stage === 'done') return null;
+      const list = ac[ac.stage] || [];
+      return list.find(m => !m.played && (m.home === gameState.playerClubId || m.away === gameState.playerClubId)) || null;
+    }
+
+    function advanceAmateurCupStage(skipPlayerMatch = false) {
+      const ac = gameState.amateurCup;
+      if (!ac || ac.stage === 'done') return;
+
+      const list = ac[ac.stage];
+      list.forEach(m => {
+        if (m.played) return;
+        if (skipPlayerMatch && (m.home === gameState.playerClubId || m.away === gameState.playerClubId)) return;
+        const res = simulateAiPenaltyShootout(m.home, m.away);
+        m.played = true;
+        m.homeGoals = res.homeGoals;
+        m.awayGoals = res.awayGoals;
+        m.winner = res.homeGoals > res.awayGoals ? m.home : m.away;
+      });
+
+      if (list.every(m => m.played)) {
+        if (ac.stage === 'r16') {
+          ac.qf = [
+            { home: ac.r16[0].winner, away: ac.r16[1].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null },
+            { home: ac.r16[2].winner, away: ac.r16[3].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null },
+            { home: ac.r16[4].winner, away: ac.r16[5].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null },
+            { home: ac.r16[6].winner, away: ac.r16[7].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null }
+          ];
+          ac.stage = 'qf';
+        } else if (ac.stage === 'qf') {
+          ac.sf = [
+            { home: ac.qf[0].winner, away: ac.qf[1].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null },
+            { home: ac.qf[2].winner, away: ac.qf[3].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null }
+          ];
+          ac.stage = 'sf';
+        } else if (ac.stage === 'sf') {
+          ac.final = [
+            { home: ac.sf[0].winner, away: ac.sf[1].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null }
+          ];
+          ac.stage = 'final';
+        } else if (ac.stage === 'final') {
+          const champId = ac.final[0].winner;
+          ac.championId = champId;
+          ac.stage = 'done';
+
+          gameState.rankings.amateurCup[champId] = (gameState.rankings.amateurCup[champId] || 0) + 1;
+          if (gameState.lastSeasonSummary) {
+            gameState.lastSeasonSummary.amateurCupChampionId = champId;
+          }
+
+          gameState.phase = 'supercup';
+
+          if (champId === gameState.playerClubId) {
+            const amateurPrize = 20000;
+            gameState.money += amateurPrize;
+            saveGame();
+            updateDashboardUI();
+            triggerChampionCelebration({
+              title: 'CAMPEÃO DA COPA AMADORA!',
+              club: getClub(champId),
+              prize: amateurPrize,
+              starColor: '#ffffff',
+              starName: 'Estrela Branca da Copa Amadora'
+            });
+            return;
+          } else {
+            showToast(`${getClub(champId).name} venceu a Copa Amadora ($20.000)! Agora vem a Supercopa ($2.000.000)!`, '🏅');
+          }
+        }
+      }
+
+      saveGame();
+      updateDashboardUI();
+      if (!document.getElementById('amateurCupModal').classList.contains('hidden')) {
+        renderAmateurCupModal();
+      }
+    }
+
+    function renderAmateurCupModal() {
+      const ac = gameState.amateurCup;
+      document.getElementById('acModalYear').textContent = gameState.year;
+      if (!ac) return;
+
+      const renderMatchCard = (m, label) => {
+        const h = getClub(m.home);
+        const a = getClub(m.away);
+        return `
+          <div class="bg-slate-900/95 border ${m.played ? 'border-slate-700' : 'border-white/30'} rounded-2xl p-2.5 space-y-1.5">
+            <div class="text-[10px] uppercase font-bold text-slate-400 flex justify-between">
+              <span>${label}</span>
+              <span>${m.played ? 'Encerrado' : 'Aguardando'}</span>
+            </div>
+            <div class="flex items-center justify-between ${m.winner === h.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+              <div class="flex items-center gap-1.5">
+                <div class="w-5 h-5">${getClubLogoSVG(h)}</div>
+                <span class="text-xs truncate max-w-[115px]">${h.name}</span>
+              </div>
+              <span class="font-display font-bold text-sm">${m.played ? m.homeGoals : '-'}</span>
+            </div>
+            <div class="flex items-center justify-between ${m.winner === a.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+              <div class="flex items-center gap-1.5">
+                <div class="w-5 h-5">${getClubLogoSVG(a)}</div>
+                <span class="text-xs truncate max-w-[115px]">${a.name}</span>
+              </div>
+              <span class="font-display font-bold text-sm">${m.played ? m.awayGoals : '-'}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const playerMatch = findPlayerAmateurCupMatch();
+      let html = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="space-y-2.5">
+            <h3 class="font-display font-bold text-xs text-slate-300 uppercase">1. Oitavas (16 Clubes)</h3>
+            ${ac.r16.map((m, i) => renderMatchCard(m, `Oitavas #${i + 1}`)).join('')}
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="font-display font-bold text-xs text-sky-300 uppercase">2. Quartas (8 Clubes)</h3>
+            ${ac.qf.length ? ac.qf.map((m, i) => renderMatchCard(m, `Quartas #${i + 1}`)).join('') : '<div class="text-xs text-slate-500 bg-slate-900/50 p-4 rounded-2xl">Aguardando Oitavas...</div>'}
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="font-display font-bold text-xs text-amber-300 uppercase">3. Semifinais (4 Clubes)</h3>
+            ${ac.sf.length ? ac.sf.map((m, i) => renderMatchCard(m, `Semifinal #${i + 1}`)).join('') : '<div class="text-xs text-slate-500 bg-slate-900/50 p-4 rounded-2xl">Aguardando Quartas...</div>'}
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="font-display font-bold text-xs text-emerald-300 uppercase">4. Final da Copa Amadora</h3>
+            ${ac.final.length ? ac.final.map(m => renderMatchCard(m, 'FINAL COPA AMADORA')).join('') : '<div class="text-xs text-slate-500 bg-slate-900/50 p-4 rounded-2xl">Aguardando Semifinais...</div>'}
+            ${ac.championId ? `
+              <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-white/40 rounded-2xl p-4 text-center mt-3">
+                <div class="text-xs uppercase font-bold text-white">Campeão Copa Amadora</div>
+                <div class="w-12 h-12 mx-auto my-2">${getClubLogoSVG(getClub(ac.championId))}</div>
+                <div class="font-display font-black text-base text-white">${getClub(ac.championId).name}</div>
+                <div class="text-xs font-bold text-emerald-400 mt-1">Prêmio: $20.000</div>
+                <div class="text-xs text-white mt-0.5 flex items-center justify-center gap-1">+1 Estrela Branca ${getStarSVG('#ffffff', 16)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (ac.stage !== 'done') {
+        html += `
+          <div class="pt-3 border-t border-slate-800 flex justify-end gap-3">
+            ${playerMatch ? `
+              <button onclick="closeModal('amateurCupModal'); startPlayerAmateurCupMatch();" class="px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-display font-extrabold text-sm cursor-pointer">
+                ⚽ Jogar Minha Partida Agora!
+              </button>
+            ` : `
+              <button onclick="advanceAmateurCupStage()" class="px-6 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-display font-extrabold text-sm cursor-pointer">
+                ⏩ Simular Próxima Fase
+              </button>
+            `}
+          </div>
+        `;
+      }
+      document.getElementById('amateurCupBracketArea').innerHTML = html;
+    }
+
+    /*************************************************************************
+     * 7B. DESAFIO AMISTOSO ($30.000 • MUITO DIFÍCIL) ANTES DO PRÓXIMO ANO
+     *************************************************************************/
+    function renderFriendlyModal() {
+      const sum = gameState.lastSeasonSummary || {};
+      const scClub = sum.supercupChampionId ? getClub(sum.supercupChampionId) : null;
+      const acClub = sum.amateurCupChampionId ? getClub(sum.amateurCupChampionId) : null;
+      const container = document.getElementById('friendlyOpponentsList');
+
+      const options = [
+        { key: 'supercup', label: 'Campeão da Supercopa', club: scClub, badge: '🏆 Supercopa' },
+        { key: 'amateurCup', label: 'Campeão da Copa Amadora', club: acClub, badge: '🏅 Copa Amadora' }
+      ];
+
+      container.innerHTML = options.map(opt => {
+        if (!opt.club) {
+          return `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400">Campeão indisponível.</div>`;
+        }
+        return `
+          <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-2">
+                <span class="font-bold text-amber-300">${opt.badge}</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">💀 MUITO DIFÍCIL</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 flex-shrink-0">${getClubLogoSVG(opt.club)}</div>
+                <div>
+                  <div class="font-display font-bold text-base text-white">${opt.club.name}</div>
+                  <div class="text-xs text-emerald-400 font-semibold">Prêmio se vencer: $30.000</div>
+                </div>
+              </div>
+            </div>
+            <button onclick="startFriendlyChallenge(${opt.club.id}, '${opt.label}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-display font-extrabold text-xs sm:text-sm cursor-pointer">
+              ⚔️ DESAFIAR AGORA ($30.000)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startFriendlyChallenge(oppClubId, champTitle) {
+      initAudio();
+      closeModal('friendlyModal');
+      const playerClub = getClub(gameState.playerClubId);
+      launchPenaltyArena({
+        mode: 'friendly',
+        playerClub,
+        aiClub: getClub(oppClubId),
+        forcedDifficulty: 'very_hard',
+        friendlyReward: 30000,
+        contextLabel: `Desafio Amistoso (${champTitle}) • MUITO DIFÍCIL • $30.000`
+      });
+    }
+
+    function findPlayerSupercupMatch() {
+      const sc = gameState.supercup;
+      if (!sc || sc.stage === 'done') return null;
+      const list = sc[sc.stage] || [];
+      return list.find(m => !m.played && (m.home === gameState.playerClubId || m.away === gameState.playerClubId)) || null;
+    }
+
+    function advanceSupercupStage(skipPlayerMatch = false) {
+      const sc = gameState.supercup;
+      if (!sc || sc.stage === 'done') return;
+
+      const list = sc[sc.stage];
+      list.forEach(m => {
+        if (m.played) return;
+        if (skipPlayerMatch && (m.home === gameState.playerClubId || m.away === gameState.playerClubId)) return;
+        const res = simulateAiPenaltyShootout(m.home, m.away);
+        m.played = true;
+        m.homeGoals = res.homeGoals;
+        m.awayGoals = res.awayGoals;
+        m.winner = res.homeGoals > res.awayGoals ? m.home : m.away;
+      });
+
+      if (list.every(m => m.played)) {
+        if (sc.stage === 'qf') {
+          sc.sf = [
+            { home: sc.qf[0].winner, away: sc.qf[1].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null },
+            { home: sc.qf[2].winner, away: sc.qf[3].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null }
+          ];
+          sc.stage = 'sf';
+        } else if (sc.stage === 'sf') {
+          sc.final = [
+            { home: sc.sf[0].winner, away: sc.sf[1].winner, played: false, homeGoals: 0, awayGoals: 0, winner: null }
+          ];
+          sc.stage = 'final';
+        } else if (sc.stage === 'final') {
+          const champId = sc.final[0].winner;
+          sc.championId = champId;
+          sc.stage = 'done';
+
+          gameState.rankings.supercup[champId] = (gameState.rankings.supercup[champId] || 0) + 1;
+          if (gameState.lastSeasonSummary) {
+            gameState.lastSeasonSummary.supercupChampionId = champId;
+          }
+
+          applyPromotionAndRelegation();
+          gameState.phase = 'year_end';
+
+          if (champId === gameState.playerClubId) {
+            const supercupPrize = 2000000;
+            gameState.money += supercupPrize;
+            saveGame();
+            updateDashboardUI();
+            triggerChampionCelebration({
+              title: 'CAMPEÃO DA SUPERCOPA!',
+              club: getClub(champId),
+              prize: supercupPrize,
+              starColor: '#e2e8f0',
+              starName: 'Estrela Prateada da Supercopa'
+            });
+            return;
+          } else {
+            showToast(`${getClub(champId).name} conquistou a Supercopa ($2.000.000) do Ano ${gameState.year}!`, '🏆');
+          }
+        }
+      }
+
+      saveGame();
+      updateDashboardUI();
+      if (!document.getElementById('supercupModal').classList.contains('hidden')) {
+        renderSupercupModal();
+      }
+    }
+
+    function applyPromotionAndRelegation() {
+      const promoted = {};
+      const relegated = {};
+
+      for (let lg = 1; lg <= 5; lg++) {
+        sortStandings(lg);
+        if (lg > 1) {
+          promoted[lg] = gameState.standings[lg].slice(0, 4).map(r => r.clubId);
+        }
+        if (lg < 5) {
+          relegated[lg] = gameState.standings[lg].slice(16, 20).map(r => r.clubId);
+        }
+      }
+
+      for (let lg = 2; lg <= 5; lg++) {
+        promoted[lg].forEach(id => { getClub(id).league = lg - 1; });
+      }
+      for (let lg = 1; lg <= 4; lg++) {
+        relegated[lg].forEach(id => { getClub(id).league = lg + 1; });
+      }
+    }
+
+    function startNextYear() {
+      if (gameState.year >= gameState.maxYears) return;
+      gameState.year++;
+      setupNewSeason(gameState);
+      saveGame();
+      updateDashboardUI();
+      showToast(`Ano ${gameState.year} iniciado! Novos goleiros sorteados nas 5 ligas!`, '🚀');
+    }
+
+    function renderSupercupModal() {
+      const sc = gameState.supercup;
+      document.getElementById('scModalYear').textContent = gameState.year;
+      if (!sc) return;
+
+      const renderMatchCard = (m, label) => {
+        const h = getClub(m.home);
+        const a = getClub(m.away);
+        return `
+          <div class="bg-slate-900/95 border ${m.played ? 'border-slate-700' : 'border-amber-500/40'} rounded-2xl p-3 space-y-2">
+            <div class="text-[10px] uppercase font-bold text-slate-400 flex justify-between">
+              <span>${label}</span>
+              <span>${m.played ? 'Encerrado' : 'Aguardando'}</span>
+            </div>
+            <div class="flex items-center justify-between ${m.winner === h.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6">${getClubLogoSVG(h)}</div>
+                <span class="text-xs sm:text-sm truncate max-w-[130px]">${h.name}</span>
+              </div>
+              <span class="font-display font-bold text-base">${m.played ? m.homeGoals : '-'}</span>
+            </div>
+            <div class="flex items-center justify-between ${m.winner === a.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6">${getClubLogoSVG(a)}</div>
+                <span class="text-xs sm:text-sm truncate max-w-[130px]">${a.name}</span>
+              </div>
+              <span class="font-display font-bold text-base">${m.played ? m.awayGoals : '-'}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const playerMatch = findPlayerSupercupMatch();
+      let html = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="space-y-3">
+            <h3 class="font-display font-bold text-sm text-sky-300 uppercase">1. Quartas de Final (8 Clubes)</h3>
+            ${sc.qf.map((m, i) => renderMatchCard(m, `Quartas #${i + 1}`)).join('')}
+          </div>
+          <div class="space-y-3">
+            <h3 class="font-display font-bold text-sm text-amber-300 uppercase">2. Semifinais (4 Clubes)</h3>
+            ${sc.sf.length ? sc.sf.map((m, i) => renderMatchCard(m, `Semifinal #${i + 1}`)).join('') : '<div class="text-xs text-slate-500 bg-slate-900/50 p-4 rounded-2xl">Aguardando vencedores das Quartas...</div>'}
+          </div>
+          <div class="space-y-3">
+            <h3 class="font-display font-bold text-sm text-emerald-300 uppercase">3. Grande Final (2 Clubes)</h3>
+            ${sc.final.length ? sc.final.map(m => renderMatchCard(m, 'FINAL SUPERCOPA')).join('') : '<div class="text-xs text-slate-500 bg-slate-900/50 p-4 rounded-2xl">Aguardando finalistas...</div>'}
+            ${sc.championId ? `
+              <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-400/50 rounded-2xl p-4 text-center mt-4">
+                <div class="text-xs uppercase font-bold text-slate-300">Campeão da Supercopa</div>
+                <div class="w-14 h-14 mx-auto my-2">${getClubLogoSVG(getClub(sc.championId))}</div>
+                <div class="font-display font-black text-lg text-white">${getClub(sc.championId).name}</div>
+                <div class="text-xs font-bold text-emerald-400 mt-1">Prêmio: $2.000.000</div>
+                <div class="text-xs text-slate-200 mt-0.5 flex items-center justify-center gap-1">+1 Estrela Prateada ${getStarSVG('#e2e8f0', 16)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (sc.stage !== 'done') {
+        html += `
+          <div class="pt-3 border-t border-slate-800 flex justify-end gap-3">
+            ${playerMatch ? `
+              <button onclick="closeModal('supercupModal'); startPlayerSupercupMatch();" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm cursor-pointer">
+                ⚽ Jogar Minha Partida Agora!
+              </button>
+            ` : `
+              <button onclick="advanceSupercupStage()" class="px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-display font-extrabold text-sm cursor-pointer">
+                ⏩ Simular Próxima Fase
+              </button>
+            `}
+          </div>
+        `;
+      }
+      document.getElementById('supercupBracketArea').innerHTML = html;
+    }
+
+    /*************************************************************************
+     * 8. LOJA DE 52 CHUTEIRAS & RANKINGS COM ESTRELAS
+     *************************************************************************/
+    function renderShopModal() {
+      document.getElementById('shopMoneyDisplay').textContent = formatMoney(gameState.money);
+      const grid = document.getElementById('bootsGrid');
+
+      grid.innerHTML = ALL_BOOTS.map(boot => {
+        const owned = gameState.ownedBoots.includes(boot.id);
+        const equipped = gameState.equippedBootId === boot.id;
+        const canAfford = gameState.money >= boot.price;
+
+        let btnHTML = '';
+        if (equipped) {
+          btnHTML = `<span class="w-full block text-center py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-display font-bold text-xs">✓ EQUIPADA</span>`;
+        } else if (owned) {
+          btnHTML = `<button onclick="equipBoot(${boot.id})" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-display font-bold text-xs cursor-pointer">EQUIPAR</button>`;
+        } else {
+          btnHTML = `<button onclick="buyBoot(${boot.id})" ${canAfford ? '' : 'disabled'} class="w-full py-2 rounded-xl ${canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-display font-bold text-xs">
+            COMPRAR • ${formatMoney(boot.price)}
+          </button>`;
+        }
+
+        return `
+          <div class="bg-slate-900/95 border ${equipped ? 'border-emerald-500/70' : 'border-slate-800'} rounded-2xl p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+                <span>#${boot.id}</span>
+                <span class="text-sky-400">FORÇA +${boot.power - 60} (${boot.power})</span>
+              </div>
+              <div class="h-14 bg-slate-950 rounded-xl flex items-center justify-center my-2 border border-slate-800/80">
+                ${getBootSVG(boot, 'w-16 h-10')}
+              </div>
+              <div class="font-display font-bold text-sm text-white mb-2">${boot.name}</div>
+            </div>
+            ${btnHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyBoot(bootId) {
+      const boot = ALL_BOOTS.find(b => b.id === bootId);
+      if (!boot || gameState.ownedBoots.includes(bootId)) return;
+      if (gameState.money < boot.price) {
+        showToast('Saldo insuficiente para esta chuteira!', '⚠️');
+        return;
+      }
+      gameState.money -= boot.price;
+      gameState.ownedBoots.push(bootId);
+      gameState.equippedBootId = bootId;
+      saveGame();
+      updateDashboardUI();
+      renderShopModal();
+      showToast(`Chuteira "${boot.name}" comprada e equipada!`, '👟');
+    }
+
+    function equipBoot(bootId) {
+      if (!gameState.ownedBoots.includes(bootId)) return;
+      gameState.equippedBootId = bootId;
+      saveGame();
+      updateDashboardUI();
+      renderShopModal();
+      showToast('Chuteira equipada!', '👟');
+    }
+
+    function renderRankingTab(tabKey) {
+      document.querySelectorAll('.rk-tab').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-white');
+      });
+      const activeBtn = document.getElementById(`rkTab-${tabKey}`);
+      if (activeBtn) activeBtn.classList.add('ring-2', 'ring-white');
+
+      const records = gameState.rankings[tabKey] || {};
+      const entries = Object.entries(records)
+        .map(([clubId, count]) => ({ club: getClub(Number(clubId)), count }))
+        .filter(e => e.club && e.count > 0)
+        .sort((a, b) => b.count - a.count);
+
+      const starColor = tabKey === 'supercup'
+        ? '#e2e8f0'
+        : (tabKey === 'amateurCup' ? '#ffffff' : LEAGUE_CONFIG[tabKey].starColor);
+      const titleLabel = tabKey === 'supercup'
+        ? 'Ranking Especial da Supercopa (Estrelas Prateadas)'
+        : (tabKey === 'amateurCup'
+          ? 'Ranking Especial da Copa Amadora (Estrelas Brancas)'
+          : `Campeões da ${LEAGUE_CONFIG[tabKey].name} (${LEAGUE_CONFIG[tabKey].starName})`);
+
+      const area = document.getElementById('rankingContentArea');
+      if (!entries.length) {
+        area.innerHTML = `
+          <div class="text-center py-12">
+            <div class="text-4xl mb-2">🏆</div>
+            <h3 class="font-display font-bold text-lg text-white">${titleLabel}</h3>
+            <p class="text-xs text-slate-400 mt-1">Nenhum clube conquistou este troféu ainda. Complete a temporada para inaugurar o ranking!</p>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `
+        <h3 class="font-display font-bold text-base sm:text-lg text-white mb-4">${titleLabel}</h3>
+        <div class="space-y-2.5">
+          ${entries.map((item, idx) => {
+            const isPlayer = item.club.id === gameState.playerClubId;
+            let starsHTML = '';
+            const maxVisualStars = Math.min(item.count, 35);
+            for (let s = 0; s < maxVisualStars; s++) {
+              starsHTML += getStarSVG(starColor, 17);
+            }
+            if (item.count > 35) {
+              starsHTML += `<span class="text-xs font-bold text-white ml-1">+${item.count - 35}</span>`;
+            }
+
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border ${isPlayer ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-3">
+                <div class="flex items-center gap-3">
+                  <span class="font-display font-black text-base text-slate-400 w-6 text-center">#${idx + 1}</span>
+                  <div class="w-9 h-9">${getClubLogoSVG(item.club)}</div>
+                  <div>
+                    <div class="font-display font-bold text-sm sm:text-base ${isPlayer ? 'text-emerald-300' : 'text-white'}">
+                      ${item.club.name} ${isPlayer ? '(Seu Clube)' : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-0.5 mt-0.5">
+                      ${starsHTML}
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-right">
+                  <span class="font-display font-black text-base text-white">${item.count}</span>
+                  <span class="text-xs text-slate-400 ml-1">${item.count === 1 ? 'Título' : 'Títulos'}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAllLeaguesTab(lg) {
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById(`alTab-${i}`);
+        if (i === lg) {
+          b.className = 'al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer';
+        } else {
+          b.className = 'al-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+        }
+      }
+
+      sortStandings(lg);
+      const rows = gameState.standings[lg];
+      document.getElementById('allLeaguesContent').innerHTML = `
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="font-display font-bold text-lg text-white">${LEAGUE_CONFIG[lg].name}</h3>
+          <span class="text-xs text-amber-300">Prêmio Campeão: ${formatMoney(LEAGUE_CONFIG[lg].prize)}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Clube</th>
+                <th class="py-2 px-2 text-center">Goleiro Sorteado</th>
+                <th class="py-2 px-2 text-center">PTS</th>
+                <th class="py-2 px-2 text-center">J</th>
+                <th class="py-2 px-2 text-center">V</th>
+                <th class="py-2 px-2 text-center">SG</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${rows.map((r, i) => {
+                const c = getClub(r.clubId);
+                return `
+                  <tr class="${c.id === gameState.playerClubId ? 'bg-emerald-950/30 text-emerald-300 font-bold' : ''}">
+                    <td class="py-2 px-2">${i + 1}</td>
+                    <td class="py-2 px-2 flex items-center gap-2">
+                      <div class="w-5 h-5">${getClubLogoSVG(c)}</div>
+                      <span>${c.name}</span>
+                    </td>
+                    <td class="py-2 px-2 text-center">${getDifficultyBadgeHTML(c.gkDifficulty)}</td>
+                    <td class="py-2 px-2 text-center font-bold">${r.pts}</td>
+                    <td class="py-2 px-2 text-center">${r.played}</td>
+                    <td class="py-2 px-2 text-center">${r.won}</td>
+                    <td class="py-2 px-2 text-center">${r.gf - r.ga}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 9. ARENA DE PÊNALTIS HD (CANVAS 2.5D COM ESTÁDIO, TORCIDA, REDE E FÍSICA)
+     *************************************************************************/
+    let matchSession = null;
+    let stadiumAnimId = null;
+
+    function startPlayerLeagueMatch() {
+      initAudio();
+      const playerClub = getClub(gameState.playerClubId);
+      const lg = playerClub.league;
+      const roundIdx = gameState.currentRound - 1;
+      const matchObj = gameState.schedules[lg][roundIdx].find(m => m.home === playerClub.id || m.away === playerClub.id);
+      const oppId = matchObj.home === playerClub.id ? matchObj.away : matchObj.home;
+
+      launchPenaltyArena({
+        mode: 'league',
+        league: lg,
+        matchRef: matchObj,
+        playerClub,
+        aiClub: getClub(oppId),
+        contextLabel: `${LEAGUE_CONFIG[lg].short} • Rodada ${gameState.currentRound}/${gameState.totalRounds}`
+      });
+    }
+
+    function startPlayerSupercupMatch() {
+      initAudio();
+      const playerClub = getClub(gameState.playerClubId);
+      const matchObj = findPlayerSupercupMatch();
+      if (!matchObj) return;
+      const oppId = matchObj.home === playerClub.id ? matchObj.away : matchObj.home;
+      const stageLabels = { qf: 'Supercopa • Quartas de Final', sf: 'Supercopa • Semifinal', final: 'SUPERCOPA • GRANDE FINAL' };
+
+      launchPenaltyArena({
+        mode: 'supercup',
+        matchRef: matchObj,
+        playerClub,
+        aiClub: getClub(oppId),
+        contextLabel: stageLabels[gameState.supercup.stage]
+      });
+    }
+
+    function startPlayerAmateurCupMatch() {
+      initAudio();
+      const playerClub = getClub(gameState.playerClubId);
+      const matchObj = findPlayerAmateurCupMatch();
+      if (!matchObj) return;
+      const oppId = matchObj.home === playerClub.id ? matchObj.away : matchObj.home;
+      const stageLabels = {
+        r16: 'Copa Amadora • Oitavas de Final',
+        qf: 'Copa Amadora • Quartas de Final',
+        sf: 'Copa Amadora • Semifinal',
+        final: 'COPA AMADORA • GRANDE FINAL'
+      };
+
+      launchPenaltyArena({
+        mode: 'amateurCup',
+        matchRef: matchObj,
+        playerClub,
+        aiClub: getClub(oppId),
+        contextLabel: stageLabels[gameState.amateurCup.stage]
+      });
+    }
+
+    function launchPenaltyArena(config) {
+      const boot = getEquippedBoot();
+      matchSession = {
+        ...config,
+        boot,
+        playerScore: 0,
+        aiScore: 0,
+        kickNumber: 1,
+        maxInitialKicks: 5,
+        history: [],
+        phase: 'aiming',
+        aimX: 0,
+        aimY: 0.35,
+        power: 50,
+        powerDir: 1,
+        animTime: 0,
+        ball: { x: 0, y: 0, z: 0, spin: 0, radius: 13 },
+        gk: { x: 0, y: 0, diveX: 0, diveY: 0, state: 'idle' },
+        kicker: { x: -45, y: 0, step: 0, kicked: false },
+        netRipple: { active: false, x: 0, y: 0, time: 0 },
+        crowdExcitement: 0.4,
+        particles: []
+      };
+
+      document.getElementById('matchPlayerLogo').innerHTML = getClubLogoSVG(config.playerClub);
+      document.getElementById('matchPlayerName').textContent = config.playerClub.name;
+      document.getElementById('matchAiLogo').innerHTML = getClubLogoSVG(config.aiClub);
+      document.getElementById('matchAiName').textContent = config.aiClub.name;
+      document.getElementById('matchContextBadge').textContent = config.contextLabel;
+
+      const effectiveDiff = config.forcedDifficulty || config.aiClub.gkDifficulty;
+      matchSession.effectiveDifficulty = effectiveDiff;
+      const diffMap = {
+        easy: 'GOLEIRO: FÁCIL',
+        medium: 'GOLEIRO: MÉDIO',
+        hard: 'GOLEIRO: DIFÍCIL 🔥',
+        very_hard: 'GOLEIRO: MUITO DIFÍCIL 💀'
+      };
+      document.getElementById('matchAiDiffBadge').textContent = diffMap[effectiveDiff];
+      document.getElementById('matchEndOverlay').classList.add('hidden');
+      document.getElementById('shotResultBanner').classList.add('hidden');
+      document.getElementById('matchScreen').classList.remove('hidden');
+      resizeStadiumCanvas();
+      updateMatchHUD();
+      playSound('whistle');
+
+      if (stadiumAnimId) cancelAnimationFrame(stadiumAnimId);
+      let lastTs = performance.now();
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        updateMatchPhysics(dt);
+        renderStadiumCanvas();
+        stadiumAnimId = requestAnimationFrame(loop);
+      }
+      stadiumAnimId = requestAnimationFrame(loop);
+    }
+
+    function updateMatchHUD() {
+      document.getElementById('matchPlayerScore').textContent = matchSession.playerScore;
+      document.getElementById('matchAiScore').textContent = matchSession.aiScore;
+
+      const dots = document.getElementById('penaltyDotsContainer');
+      const totalDots = Math.max(5, matchSession.history.length + (matchSession.phase !== 'ended' ? 1 : 0));
+      let html = '';
+      for (let i = 0; i < totalDots; i++) {
+        const res = matchSession.history[i];
+        if (res === 'goal') {
+          html += `<span class="w-3.5 h-3.5 rounded-full bg-emerald-400 border border-emerald-200 shadow" title="Gol (+1 Você)"></span>`;
+        } else if (res === 'miss') {
+          html += `<span class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-200 shadow" title="Defesa/Fora (+1 Goleiro)"></span>`;
+        } else if (i === matchSession.history.length && matchSession.phase !== 'ended') {
+          html += `<span class="w-3.5 h-3.5 rounded-full bg-amber-400 animate-ping"></span>`;
+        } else {
+          html += `<span class="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-600"></span>`;
+        }
+      }
+      dots.innerHTML = html;
+
+      const btn = document.getElementById('btnKickAction');
+      const title = document.getElementById('shotInstructionTitle');
+      const sub = document.getElementById('shotInstructionSub');
+
+      if (matchSession.phase === 'aiming') {
+        title.textContent = `Pênalti #${matchSession.kickNumber} • Clique no gol para posicionar o alvo`;
+        sub.innerHTML = `Depois clique em <span class="text-emerald-400 font-bold">CHUTAR</span> para carregar a força!`;
+        btn.textContent = '⚡ DEFINIR FORÇA';
+        btn.disabled = false;
+      } else if (matchSession.phase === 'charging') {
+        title.textContent = '🔥 Clique novamente para bater o pênalti!';
+        sub.innerHTML = `Zona verde/amarela = chute perfeito com sua chuteira <span class="text-sky-300 font-bold">${matchSession.boot.name}</span>!`;
+        btn.textContent = '⚽ BATER AGORA!';
+        btn.disabled = false;
+      } else {
+        btn.disabled = true;
+      }
+    }
+
+    const stadiumCanvas = document.getElementById('stadiumCanvas');
+    function handleCanvasPointer(clientX, clientY) {
+      if (!matchSession || (matchSession.phase !== 'aiming' && matchSession.phase !== 'charging')) return;
+      const rect = stadiumCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const geom = getStadiumGeometry(rect.width, rect.height);
+      const relX = (x - geom.goalCenterX) / (geom.goalWidth * 0.5);
+      const relY = 1 - ((y - geom.goalTop) / geom.goalHeight);
+
+      matchSession.aimX = Math.max(-1.08, Math.min(1.08, relX));
+      matchSession.aimY = Math.max(0.05, Math.min(1.08, relY));
+
+      if (matchSession.phase === 'aiming') {
+        matchSession.phase = 'charging';
+        updateMatchHUD();
+      }
+    }
+
+    stadiumCanvas.addEventListener('pointerdown', (e) => {
+      handleCanvasPointer(e.clientX, e.clientY);
+    });
+
+    function handleKickButton() {
+      if (!matchSession) return;
+      if (matchSession.phase === 'aiming') {
+        matchSession.phase = 'charging';
+        updateMatchHUD();
+      } else if (matchSession.phase === 'charging') {
+        executePenaltyShot();
+      }
+    }
+
+    function executePenaltyShot() {
+      matchSession.phase = 'shooting';
+      matchSession.animTime = 0;
+      matchSession.kicker.kicked = false;
+      updateMatchHUD();
+
+      const bootPower = matchSession.boot.power;
+      const chargeFactor = matchSession.power / 100;
+      const gkDiff = matchSession.effectiveDifficulty || matchSession.aiClub.gkDifficulty;
+
+      let outcome = 'goal';
+      let finalTargetX = matchSession.aimX;
+      let finalTargetY = matchSession.aimY;
+
+      if (chargeFactor > 0.95 && Math.random() < 0.45) {
+        outcome = 'over';
+        finalTargetY = 1.22;
+      } else if (Math.abs(finalTargetX) > 1.01) {
+        outcome = 'wide';
+      } else if (Math.abs(finalTargetX) > 0.94 && Math.random() < 0.35) {
+        outcome = 'post';
+      }
+
+      let gkGuessCorrectChance = 0.25;
+      let gkReachSpeed = 0.65;
+
+      if (gkDiff === 'easy') {
+        gkGuessCorrectChance = 0.22;
+        gkReachSpeed = 0.60;
+      } else if (gkDiff === 'medium') {
+        gkGuessCorrectChance = 0.44;
+        gkReachSpeed = 0.78;
+      } else if (gkDiff === 'hard') {
+        gkGuessCorrectChance = 0.66;
+        gkReachSpeed = 0.94;
+      } else if (gkDiff === 'very_hard') {
+        gkGuessCorrectChance = 0.82;
+        gkReachSpeed = 1.08;
+      }
+
+      const bootAdvantage = (bootPower - 60) / 260;
+      const effectiveSaveChance = Math.max(0.08, gkGuessCorrectChance - bootAdvantage * 0.55);
+
+      let gkDiveDirX = 0;
+      let gkDiveDirY = 0.35;
+
+      if (outcome === 'goal' && Math.random() < effectiveSaveChance) {
+        const shotSpeedScore = (bootPower / 162) * 0.65 + chargeFactor * 0.35;
+        const cornerDifficulty = (Math.abs(finalTargetX) * 0.6 + finalTargetY * 0.4);
+        const beatKeeperByPower = (shotSpeedScore * cornerDifficulty) > (gkReachSpeed * 0.62);
+
+        if (!beatKeeperByPower) {
+          outcome = 'save';
+          gkDiveDirX = finalTargetX * 0.92;
+          gkDiveDirY = finalTargetY * 0.85;
+        } else {
+          gkDiveDirX = finalTargetX * 0.72;
+          gkDiveDirY = finalTargetY * 0.65;
+        }
+      } else {
+        const wrongSide = finalTargetX >= 0 ? -1 : 1;
+        gkDiveDirX = wrongSide * (0.45 + Math.random() * 0.45);
+        gkDiveDirY = 0.2 + Math.random() * 0.5;
+      }
+
+      matchSession.shotPlan = {
+        outcome,
+        targetX: finalTargetX,
+        targetY: finalTargetY,
+        gkDiveX: gkDiveDirX,
+        gkDiveY: gkDiveDirY,
+        duration: Math.max(0.42, 0.78 - (bootPower - 60) * 0.0025 - chargeFactor * 0.14)
+      };
+    }
+
+    function updateMatchPhysics(dt) {
+      if (!matchSession) return;
+
+      if (matchSession.phase === 'charging') {
+        matchSession.power += matchSession.powerDir * dt * 115;
+        if (matchSession.power >= 100) {
+          matchSession.power = 100;
+          matchSession.powerDir = -1;
+        } else if (matchSession.power <= 12) {
+          matchSession.power = 12;
+          matchSession.powerDir = 1;
+        }
+        const pct = Math.round(matchSession.power);
+        document.getElementById('powerBarFill').style.width = `${pct}%`;
+        document.getElementById('powerBarLabel').textContent = `FORÇA ${pct}%`;
+      }
+
+      if (matchSession.phase === 'shooting') {
+        matchSession.animTime += dt;
+        const runDuration = 0.42;
+
+        if (matchSession.animTime < runDuration) {
+          const t = matchSession.animTime / runDuration;
+          matchSession.kicker.step = t * 10;
+          matchSession.kicker.x = -45 + t * 38;
+        } else {
+          if (!matchSession.kicker.kicked) {
+            matchSession.kicker.kicked = true;
+            playSound('kick');
+          }
+          const flightTime = matchSession.animTime - runDuration;
+          const p = Math.min(1, flightTime / matchSession.shotPlan.duration);
+          const ease = 1 - Math.pow(1 - p, 2.2);
+
+          matchSession.ball.z = ease;
+          matchSession.ball.x = matchSession.shotPlan.targetX * ease;
+          matchSession.ball.y = matchSession.shotPlan.targetY * ease + Math.sin(p * Math.PI) * 0.12;
+          matchSession.ball.spin += dt * 25;
+
+          const gkEase = 1 - Math.pow(1 - p, 2.6);
+          matchSession.gk.diveX = matchSession.shotPlan.gkDiveX * gkEase;
+          matchSession.gk.diveY = matchSession.shotPlan.gkDiveY * gkEase;
+          matchSession.gk.state = 'diving';
+
+          if (p >= 1) {
+            resolveShotOutcome();
+          }
+        }
+      }
+
+      if (matchSession.netRipple.active) {
+        matchSession.netRipple.time += dt;
+        if (matchSession.netRipple.time > 1.2) matchSession.netRipple.active = false;
+      }
+
+      matchSession.particles.forEach(pt => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 260 * dt;
+        pt.life -= dt;
+      });
+      matchSession.particles = matchSession.particles.filter(pt => pt.life > 0);
+    }
+
+    function resolveShotOutcome() {
+      matchSession.phase = 'result_pause';
+      const outcome = matchSession.shotPlan.outcome;
+      const banner = document.getElementById('shotResultBanner');
+      const textEl = document.getElementById('shotResultText');
+      const subEl = document.getElementById('shotResultSub');
+
+      if (outcome === 'goal') {
+        matchSession.playerScore++;
+        matchSession.history.push('goal');
+        matchSession.netRipple = { active: true, x: matchSession.shotPlan.targetX, y: matchSession.shotPlan.targetY, time: 0 };
+        matchSession.crowdExcitement = 1.0;
+        playSound('goal');
+        textEl.textContent = 'GOOOOL!';
+        textEl.className = 'font-display font-black text-5xl sm:text-7xl tracking-wider uppercase text-emerald-400 drop-shadow-[0_6px_24px_rgba(16,185,129,0.85)]';
+        subEl.textContent = `+1 Ponto para ${matchSession.playerClub.name}!`;
+        spawnGoalParticles();
+      } else {
+        matchSession.aiScore++;
+        matchSession.history.push('miss');
+        matchSession.crowdExcitement = 0.2;
+        if (outcome === 'save') {
+          playSound('save');
+          textEl.textContent = 'DEFENDEU!';
+          textEl.className = 'font-display font-black text-4xl sm:text-6xl tracking-wider uppercase text-rose-400 drop-shadow-[0_6px_24px_rgba(244,63,94,0.85)]';
+          subEl.textContent = `Goleiro pegou! +1 Ponto para ${matchSession.aiClub.name}`;
+        } else if (outcome === 'post') {
+          playSound('post');
+          textEl.textContent = 'NA TRAVE!';
+          textEl.className = 'font-display font-black text-4xl sm:text-6xl tracking-wider uppercase text-amber-400 drop-shadow-[0_6px_24px_rgba(251,191,36,0.85)]';
+          subEl.textContent = `+1 Ponto para o goleiro!`;
+        } else {
+          playSound('save');
+          textEl.textContent = 'PRA FORA!';
+          textEl.className = 'font-display font-black text-4xl sm:text-6xl tracking-wider uppercase text-rose-400 drop-shadow-[0_6px_24px_rgba(244,63,94,0.85)]';
+          subEl.textContent = `Chute alto demais! +1 Ponto para o goleiro!`;
+        }
+      }
+
+      banner.classList.remove('hidden');
+      updateMatchHUD();
+
+      setTimeout(() => {
+        banner.classList.add('hidden');
+        checkNextKickOrEndMatch();
+      }, 1550);
+    }
+
+    function spawnGoalParticles() {
+      const rect = stadiumCanvas.getBoundingClientRect();
+      const geom = getStadiumGeometry(rect.width, rect.height);
+      const px = geom.goalCenterX + matchSession.shotPlan.targetX * (geom.goalWidth * 0.5);
+      const py = geom.goalBottom - matchSession.shotPlan.targetY * geom.goalHeight;
+      const colors = [matchSession.playerClub.primary, matchSession.playerClub.secondary, '#facc15', '#34d399'];
+
+      for (let i = 0; i < 90; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 80 + Math.random() * 260;
+        const spark = i % 3 === 0;
+        matchSession.particles.push({
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 120,
+          color: colors[i % colors.length],
+          size: spark ? 2 + Math.random() * 2.5 : 5 + Math.random() * 5,
+          life: spark ? 0.5 + Math.random() * 0.4 : 1.1 + Math.random() * 0.7,
+          spark,
+          seed: Math.random() * 6.28,
+          spin: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 8)
+        });
+      }
+    }
+
+    function checkNextKickOrEndMatch() {
+      const kicksTaken = matchSession.history.length;
+      const pScore = matchSession.playerScore;
+      const aScore = matchSession.aiScore;
+
+      if (kicksTaken < 5) {
+        const remaining = 5 - kicksTaken;
+        if (pScore > aScore + remaining || aScore > pScore + remaining) {
+          endPenaltyMatch();
+          return;
+        }
+      } else {
+        if (pScore !== aScore) {
+          endPenaltyMatch();
+          return;
+        }
+      }
+
+      matchSession.kickNumber++;
+      matchSession.phase = 'aiming';
+      matchSession.ball = { x: 0, y: 0, z: 0, spin: 0 };
+      matchSession.gk = { x: 0, y: 0, diveX: 0, diveY: 0, state: 'idle' };
+      matchSession.kicker = { x: -45, y: 0, step: 0, kicked: false };
+      matchSession.crowdExcitement = 0.45;
+      playSound('whistle');
+      updateMatchHUD();
+    }
+
+    function endPenaltyMatch() {
+      matchSession.phase = 'ended';
+      const won = matchSession.playerScore > matchSession.aiScore;
+
+      document.getElementById('endPlayerLogo').innerHTML = getClubLogoSVG(matchSession.playerClub);
+      document.getElementById('endAiLogo').innerHTML = getClubLogoSVG(matchSession.aiClub);
+      document.getElementById('endPlayerScore').textContent = matchSession.playerScore;
+      document.getElementById('endAiScore').textContent = matchSession.aiScore;
+
+      const badge = document.getElementById('matchEndBadge');
+      const title = document.getElementById('matchEndTitle');
+      const summary = document.getElementById('matchEndSummary');
+      const rewardBox = document.getElementById('matchEndRewardBox');
+
+      if (won) {
+        badge.textContent = 'VITÓRIA NOS PÊNALTIS';
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        title.textContent = 'VOCÊ VENCEU!';
+        summary.textContent = `${matchSession.playerClub.name} derrotou ${matchSession.aiClub.name} por ${matchSession.playerScore} x ${matchSession.aiScore}.`;
+        if (matchSession.mode === 'friendly') {
+          const prize = matchSession.friendlyReward || 30000;
+          gameState.money += prize;
+          rewardBox.textContent = `Vitória no Desafio Amistoso (Muito Difícil)! +${formatMoney(prize)} na conta!`;
+        } else {
+          const winBonus = matchSession.playerScore * 600;
+          gameState.money += winBonus;
+          rewardBox.textContent = matchSession.mode === 'league'
+            ? `+3 Pontos na tabela e +${formatMoney(winBonus)} de bônus pelos gols!`
+            : `Classificado para a próxima fase! (+${formatMoney(winBonus)})`;
+        }
+        rewardBox.className = 'bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3 mb-5 text-xs text-emerald-300 font-semibold';
+      } else {
+        badge.textContent = 'DERROTA NOS PÊNALTIS';
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2 bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        title.textContent = 'O GOLEIRO VENCEU!';
+        summary.textContent = `${matchSession.aiClub.name} venceu por ${matchSession.aiScore} x ${matchSession.playerScore}.`;
+        rewardBox.textContent = matchSession.mode === 'league'
+          ? `0 Pontos somados nesta rodada. Continue treinando e melhore suas chuteiras!`
+          : (matchSession.mode === 'friendly'
+            ? `Você não levou os $30.000 desta vez. O goleiro estava implacável!`
+            : `Seu clube foi eliminado da competição desta temporada.`);
+        rewardBox.className = 'bg-rose-500/15 border border-rose-500/30 rounded-xl p-3 mb-5 text-xs text-rose-300 font-semibold';
+      }
+
+      document.getElementById('matchEndOverlay').classList.remove('hidden');
+    }
+
+    function finishMatchAndReturn() {
+      if (stadiumAnimId) cancelAnimationFrame(stadiumAnimId);
+      document.getElementById('matchScreen').classList.add('hidden');
+
+      if (matchSession.mode === 'friendly') {
+        saveGame();
+        updateDashboardUI();
+        matchSession = null;
+        return;
+      }
+
+      const m = matchSession.matchRef;
+      const isHome = m.home === matchSession.playerClub.id;
+      const hGoals = isHome ? matchSession.playerScore : matchSession.aiScore;
+      const aGoals = isHome ? matchSession.aiScore : matchSession.playerScore;
+
+      if (matchSession.mode === 'league') {
+        recordLeagueMatchResult(matchSession.league, m, hGoals, aGoals);
+        simulateAllOtherMatchesInCurrentRound(true);
+        advanceRoundOrFinishLeagues();
+      } else if (matchSession.mode === 'amateurCup') {
+        m.played = true;
+        m.homeGoals = hGoals;
+        m.awayGoals = aGoals;
+        m.winner = hGoals > aGoals ? m.home : m.away;
+        advanceAmateurCupStage(true);
+      } else if (matchSession.mode === 'supercup') {
+        m.played = true;
+        m.homeGoals = hGoals;
+        m.awayGoals = aGoals;
+        m.winner = hGoals > aGoals ? m.home : m.away;
+        advanceSupercupStage(true);
+      }
+      matchSession = null;
+    }
+
+    /*************************************************************************
+     * 10. RENDERIZAÇÃO GRÁFICA ULTRA HD DO ESTÁDIO, TORCIDA, REDE E JOGADORES
+     *     (camadas estáticas em cache + animação em tempo real)
+     *************************************************************************/
+    const GFX = { dpr: 1, cache: null, cacheKey: '', flashes: [], trail: [] };
+
+    function resizeStadiumCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      stadiumCanvas.width = Math.round(w * dpr);
+      stadiumCanvas.height = Math.round(h * dpr);
+      stadiumCanvas.style.width = w + 'px';
+      stadiumCanvas.style.height = h + 'px';
+      const ctx = stadiumCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingQuality = 'high';
+      GFX.dpr = dpr;
+      GFX.cacheKey = '';
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('matchScreen').classList.contains('hidden')) {
+        resizeStadiumCanvas();
+      }
+    });
+
+    function getStadiumGeometry(w, h) {
+      const horizonY = h * 0.42;
+      const goalWidth = Math.min(w * 0.56, 460);
+      const goalHeight = Math.min(h * 0.25, 190);
+      const goalCenterX = w * 0.5;
+      const goalBottom = horizonY + 14;
+      const goalTop = goalBottom - goalHeight;
+      const penaltySpotY = h * 0.77;
+
+      return { w, h, horizonY, goalWidth, goalHeight, goalCenterX, goalTop, goalBottom, penaltySpotY };
+    }
+
+    /* ---------- utilidades de cor e desenho ---------- */
+    const gfxClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const gfxLerp = (a, b, t) => a + (b - a) * t;
+
+    function gfxRGB(hex) {
+      let c = String(hex || '#888888').replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const n = parseInt(c, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function gfxShade(hex, amt) {
+      let [r, g, b] = gfxRGB(hex);
+      if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
+      else { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; }
+      return `rgb(${r | 0},${g | 0},${b | 0})`;
+    }
+    function gfxRgba(hex, a) {
+      const [r, g, b] = gfxRGB(hex);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    function gfxRandom(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = s;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function gfxLayer(w, h, dpr) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil(w * dpr));
+      c.height = Math.max(1, Math.ceil(h * dpr));
+      const x = c.getContext('2d');
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return [c, x];
+    }
+    // membro com contorno, cor e brilho (estilo cel-shading HD)
+    function gfxLimb(ctx, pts, width, color) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = width + 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(-width * 0.16, -width * 0.12);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = width * 0.32;
+      ctx.stroke();
+      ctx.restore();
+    }
+    function gfxLerpPose(a, b, t) {
+      const out = {};
+      for (const k in a) out[k] = [gfxLerp(a[k][0], b[k][0], t), gfxLerp(a[k][1], b[k][1], t)];
+      return out;
+    }
+    const GFX_SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a5694f'];
+    const GFX_HAIR = ['#1c1917', '#3f2a1d', '#6b4423', '#c69a5b', '#0b0b0f', '#7c2d12'];
+
+    /* ---------- construção das camadas estáticas (só no resize / troca de clubes) ---------- */
+    function buildStadiumCache(w, h) {
+      const dpr = GFX.dpr;
+      const g = getStadiumGeometry(w, h);
+      const { horizonY: hy, goalWidth: gw, goalHeight: gh, goalCenterX: cx, goalTop, goalBottom, penaltySpotY: psY } = g;
+      const pClub = matchSession.playerClub;
+      const aClub = matchSession.aiClub;
+      const rnd = gfxRandom(pClub.id * 977 + aClub.id * 131 + Math.round(w) * 7 + Math.round(h));
+      const ui = gfxClamp(h / 700, 0.75, 1.45);
+
+      const standTop = hy * 0.34;
+      const boardH = gfxClamp(hy * 0.075, 15, 26);
+      const boardY = hy - boardH;
+      const roofTop = standTop - hy * 0.11;
+
+      /* ===== Camada de fundo ===== */
+      const [bg, b] = gfxLayer(w, h, dpr);
+
+      // Céu noturno com estrelas e névoa de luz
+      const sky = b.createLinearGradient(0, 0, 0, hy);
+      sky.addColorStop(0, '#01030a');
+      sky.addColorStop(0.45, '#081430');
+      sky.addColorStop(1, '#1c3560');
+      b.fillStyle = sky;
+      b.fillRect(0, 0, w, hy);
+      for (let i = 0; i < 170; i++) {
+        const sx = rnd() * w, sy = rnd() * roofTop;
+        const a = 0.25 + rnd() * 0.75;
+        b.fillStyle = `rgba(226,236,255,${a * (1 - sy / Math.max(1, roofTop)) * 0.9})`;
+        b.fillRect(sx, sy, rnd() < 0.1 ? 1.6 : 1, rnd() < 0.1 ? 1.6 : 1);
+      }
+      const haze = b.createRadialGradient(cx, roofTop, 10, cx, roofTop, w * 0.7);
+      haze.addColorStop(0, 'rgba(120,170,255,0.18)');
+      haze.addColorStop(1, 'rgba(120,170,255,0)');
+      b.fillStyle = haze;
+      b.fillRect(0, 0, w, standTop);
+
+      // Torres dos refletores (estrutura)
+      const lampS = gfxClamp(w / 900, 0.6, 1.35);
+      const lamps = [w * 0.14, w * 0.86].map(lx => ({ x: lx, y: hy * 0.08 + 11 * lampS }));
+      lamps.forEach(L => {
+        const tw = 9 * lampS;
+        const tg = b.createLinearGradient(L.x - tw, 0, L.x + tw, 0);
+        tg.addColorStop(0, '#0b1220'); tg.addColorStop(0.5, '#334155'); tg.addColorStop(1, '#0b1220');
+        b.fillStyle = tg;
+        b.beginPath();
+        b.moveTo(L.x - tw * 0.5, L.y);
+        b.lineTo(L.x + tw * 0.5, L.y);
+        b.lineTo(L.x + tw * 1.1, roofTop + 4);
+        b.lineTo(L.x - tw * 1.1, roofTop + 4);
+        b.closePath();
+        b.fill();
+        b.strokeStyle = 'rgba(148,163,184,0.25)';
+        b.lineWidth = 1;
+        for (let yy = L.y + 8; yy < roofTop; yy += 9 * lampS) {
+          b.beginPath();
+          b.moveTo(L.x - tw * 0.8, yy);
+          b.lineTo(L.x + tw * 0.8, yy + 9 * lampS);
+          b.stroke();
+        }
+        // painel de lâmpadas
+        const pw = 60 * lampS, ph = 26 * lampS;
+        b.fillStyle = '#0f172a';
+        b.beginPath();
+        b.roundRect(L.x - pw / 2 - 3, L.y - ph / 2 - 3, pw + 6, ph + 6, 4);
+        b.fill();
+        for (let i = 0; i < 5; i++) {
+          for (let j = 0; j < 2; j++) {
+            const lx = L.x - pw / 2 + pw * (i + 0.5) / 5;
+            const ly = L.y - ph / 2 + ph * (j + 0.5) / 2;
+            const rg = b.createRadialGradient(lx, ly, 0, lx, ly, 5.5 * lampS);
+            rg.addColorStop(0, '#ffffff');
+            rg.addColorStop(0.6, '#e0f2fe');
+            rg.addColorStop(1, '#7dd3fc');
+            b.fillStyle = rg;
+            b.beginPath();
+            b.arc(lx, ly, 5 * lampS, 0, Math.PI * 2);
+            b.fill();
+          }
+        }
+      });
+
+      // Cobertura do estádio (telhado com treliças e luzes)
+      const roofG = b.createLinearGradient(0, roofTop, 0, standTop);
+      roofG.addColorStop(0, '#111a2c');
+      roofG.addColorStop(1, '#05080f');
+      b.fillStyle = roofG;
+      b.beginPath();
+      b.moveTo(0, roofTop - hy * 0.05);
+      b.quadraticCurveTo(cx, roofTop + hy * 0.03, w, roofTop - hy * 0.05);
+      b.lineTo(w, standTop);
+      b.lineTo(0, standTop);
+      b.closePath();
+      b.fill();
+      b.strokeStyle = 'rgba(100,116,139,0.28)';
+      b.lineWidth = 1;
+      const trussStep = 26 * ui;
+      for (let x = -trussStep; x < w + trussStep; x += trussStep) {
+        b.beginPath();
+        b.moveTo(x, standTop - 2);
+        b.lineTo(x + trussStep / 2, roofTop + hy * 0.02);
+        b.lineTo(x + trussStep, standTop - 2);
+        b.stroke();
+      }
+      for (let x = 6; x < w; x += 14 * ui) {
+        const lg = b.createRadialGradient(x, standTop - 3, 0, x, standTop - 3, 4 * ui);
+        lg.addColorStop(0, 'rgba(255,244,214,1)');
+        lg.addColorStop(1, 'rgba(255,244,214,0)');
+        b.fillStyle = lg;
+        b.fillRect(x - 5 * ui, standTop - 8 * ui, 10 * ui, 10 * ui);
+      }
+
+      // Base da arquibancada (degraus de concreto)
+      const standG = b.createLinearGradient(0, standTop, 0, boardY);
+      standG.addColorStop(0, '#05070d');
+      standG.addColorStop(1, '#1b2437');
+      b.fillStyle = standG;
+      b.fillRect(0, standTop, w, boardY - standTop);
+
+      // Gramado base
+      const grass = b.createLinearGradient(0, hy, 0, h);
+      grass.addColorStop(0, '#0f5a2b');
+      grass.addColorStop(0.35, '#16803a');
+      grass.addColorStop(1, '#0c4a22');
+      b.fillStyle = grass;
+      b.fillRect(0, hy, w, h - hy);
+
+      // Faixas de corte em perspectiva (xadrez de estádio)
+      const bands = 14;
+      for (let s = 0; s < bands; s++) {
+        const y1 = hy + Math.pow(s / bands, 1.55) * (h - hy);
+        const y2 = hy + Math.pow((s + 1) / bands, 1.55) * (h - hy);
+        b.fillStyle = s % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)';
+        b.fillRect(0, y1, w, y2 - y1);
+      }
+      const vanishF = 0.34;
+      const wedge = gw * 0.42;
+      let wi = 0;
+      for (let xb = cx - wedge * 0.5 - wedge * 14; xb < cx + wedge * 14; xb += wedge, wi++) {
+        if (wi % 2) continue;
+        const xt1 = cx + (xb - cx) * vanishF, xt2 = cx + (xb + wedge - cx) * vanishF;
+        b.fillStyle = 'rgba(255,255,255,0.032)';
+        b.beginPath();
+        b.moveTo(xt1, hy); b.lineTo(xt2, hy); b.lineTo(xb + wedge, h); b.lineTo(xb, h);
+        b.closePath();
+        b.fill();
+      }
+
+      // Textura de folhas de grama (em lotes por cor)
+      const bladeCols = ['rgba(34,197,94,0.22)', 'rgba(21,128,61,0.28)', 'rgba(74,222,128,0.14)', 'rgba(5,46,22,0.28)'];
+      const bladeCount = Math.min(26000, Math.floor(w * (h - hy) / 14));
+      const paths = bladeCols.map(() => new Path2D());
+      for (let i = 0; i < bladeCount; i++) {
+        const t = Math.pow(rnd(), 0.8);
+        const y = hy + t * (h - hy);
+        const x = rnd() * w;
+        const len = 0.6 + t * 3.2;
+        const p = paths[(rnd() * paths.length) | 0];
+        p.moveTo(x, y);
+        p.lineTo(x + (rnd() - 0.5) * len * 0.6, y - len);
+      }
+      b.lineWidth = 0.9;
+      paths.forEach((p, i) => { b.strokeStyle = bladeCols[i]; b.stroke(p); });
+
+      // Iluminação do gramado pelos refletores
+      const pool = b.createRadialGradient(cx, (goalBottom + psY) / 2, 10, cx, (goalBottom + psY) / 2, w * 0.62);
+      pool.addColorStop(0, 'rgba(220,255,230,0.16)');
+      pool.addColorStop(0.55, 'rgba(220,255,230,0.05)');
+      pool.addColorStop(1, 'rgba(0,0,0,0.25)');
+      b.fillStyle = pool;
+      b.fillRect(0, hy, w, h - hy);
+
+      // Linhas do campo (largura em perspectiva)
+      const lineW = (y) => 1.1 + 3.2 * gfxClamp((y - hy) / (h - hy), 0, 1);
+      b.strokeStyle = 'rgba(255,255,255,0.86)';
+      b.lineCap = 'round';
+      b.lineJoin = 'round';
+      b.shadowColor = 'rgba(255,255,255,0.35)';
+      b.shadowBlur = 2;
+      b.lineWidth = lineW(goalBottom);
+      b.beginPath(); b.moveTo(0, goalBottom); b.lineTo(w, goalBottom); b.stroke();
+
+      const smallBoxTopW = gw * 1.28, smallBoxBotW = gw * 1.52;
+      const smallBoxBotY = goalBottom + (psY - goalBottom) * 0.36;
+      b.lineWidth = lineW((goalBottom + smallBoxBotY) / 2);
+      b.beginPath();
+      b.moveTo(cx - smallBoxTopW * 0.5, goalBottom);
+      b.lineTo(cx - smallBoxBotW * 0.5, smallBoxBotY);
+      b.lineTo(cx + smallBoxBotW * 0.5, smallBoxBotY);
+      b.lineTo(cx + smallBoxTopW * 0.5, goalBottom);
+      b.stroke();
+
+      const bigBoxTopW = gw * 1.85, bigBoxBotW = gw * 2.45;
+      const bigBoxBotY = psY + (h - psY) * 0.42;
+      b.lineWidth = lineW((goalBottom + bigBoxBotY) / 2);
+      b.beginPath();
+      b.moveTo(cx - bigBoxTopW * 0.5, goalBottom);
+      b.lineTo(cx - bigBoxBotW * 0.5, bigBoxBotY);
+      b.lineTo(cx + bigBoxBotW * 0.5, bigBoxBotY);
+      b.lineTo(cx + bigBoxTopW * 0.5, goalBottom);
+      b.stroke();
+
+      // Meia-lua da grande área
+      b.save();
+      b.beginPath();
+      b.rect(0, bigBoxBotY + 1, w, h);
+      b.clip();
+      b.lineWidth = lineW(h);
+      b.beginPath();
+      b.ellipse(cx, psY, gw * 0.62, (bigBoxBotY - psY) * 1.75, 0, 0, Math.PI * 2);
+      b.stroke();
+      b.restore();
+      b.shadowBlur = 0;
+
+      // Marca do pênalti
+      b.fillStyle = '#ffffff';
+      b.beginPath();
+      b.ellipse(cx, psY, 7.5, 3.6, 0, 0, Math.PI * 2);
+      b.fill();
+
+      // Sombras suaves da trave projetadas pelos refletores
+      const gLeft = cx - gw * 0.5, gRight = cx + gw * 0.5;
+      b.save();
+      try { b.filter = 'blur(3px)'; } catch (e) { /* sem suporte */ }
+      [-1, 1].forEach(side => {
+        const dx = side * gw * 0.22, dy = gh * 0.42;
+        b.strokeStyle = 'rgba(0,0,0,0.20)';
+        b.lineWidth = Math.max(4, gw * 0.016);
+        b.beginPath();
+        b.moveTo(gLeft, goalBottom);
+        b.lineTo(gLeft + dx, goalBottom + dy);
+        b.lineTo(gRight + dx, goalBottom + dy);
+        b.lineTo(gRight, goalBottom);
+        b.stroke();
+      });
+      b.restore();
+
+      /* ===== Fileiras da torcida (cada fileira vira uma faixa animável) ===== */
+      const rows = Math.max(6, Math.min(11, Math.round((boardY - standTop) / (11 * ui))));
+      const crowdRows = [];
+      const neutralCols = ['#e2e8f0', '#94a3b8', '#1f2937', '#fbbf24', '#f8fafc'];
+      for (let r = 0; r < rows; r++) {
+        const depth = r / Math.max(1, rows - 1);
+        const sc = 0.58 + 0.42 * depth;
+        const sp = 9.5 * sc * ui;
+        const fanH = sp * 2.0;
+        const stripH = fanH * 1.75;
+        const baseY = standTop + (boardY - standTop) * ((r + 1) / rows) + 1;
+        const stripW = w + sp * 4;
+        const [sc_, s] = gfxLayer(stripW, stripH, dpr);
+        const offset = (r % 2) * sp * 0.5;
+        // degrau
+        s.fillStyle = 'rgba(30,41,59,0.75)';
+        s.fillRect(0, stripH - sp * 0.35, stripW, sp * 0.35);
+        for (let x = offset; x < stripW; x += sp) {
+          const roll = rnd();
+          const shirt = roll < 0.46 ? pClub.primary : roll < 0.8 ? aClub.primary : neutralCols[(rnd() * neutralCols.length) | 0];
+          const second = roll < 0.46 ? pClub.secondary : roll < 0.8 ? aClub.secondary : '#334155';
+          const fx = x + sp * 0.5 + (rnd() - 0.5) * sp * 0.15;
+          const fy = stripH - sp * 0.3;
+          const bw = sp * 0.82, bh = fanH * 0.56;
+          // corpo
+          const bgG = s.createLinearGradient(fx - bw / 2, 0, fx + bw / 2, 0);
+          bgG.addColorStop(0, gfxShade(shirt, 0.15));
+          bgG.addColorStop(1, gfxShade(shirt, -0.35));
+          s.fillStyle = bgG;
+          s.beginPath();
+          s.roundRect(fx - bw / 2, fy - bh, bw, bh, bw * 0.35);
+          s.fill();
+          if (rnd() < 0.35) {
+            s.fillStyle = second;
+            s.fillRect(fx - bw * 0.12, fy - bh + 1, bw * 0.24, bh - 1);
+          }
+          // braços erguidos / cachecol
+          const pose = rnd();
+          if (pose < 0.16) {
+            s.strokeStyle = gfxShade(shirt, -0.1);
+            s.lineWidth = sp * 0.18;
+            s.lineCap = 'round';
+            s.beginPath();
+            s.moveTo(fx - bw * 0.4, fy - bh * 0.85); s.lineTo(fx - bw * 0.62, fy - bh - fanH * 0.42);
+            s.moveTo(fx + bw * 0.4, fy - bh * 0.85); s.lineTo(fx + bw * 0.62, fy - bh - fanH * 0.42);
+            s.stroke();
+          } else if (pose < 0.22) {
+            const sy = fy - bh - fanH * 0.5;
+            s.fillStyle = shirt;
+            s.fillRect(fx - sp * 0.9, sy, sp * 1.8, sp * 0.26);
+            s.fillStyle = second;
+            s.fillRect(fx - sp * 0.3, sy, sp * 0.6, sp * 0.26);
+          }
+          // cabeça
+          const skin = GFX_SKIN[(rnd() * GFX_SKIN.length) | 0];
+          const hr = sp * 0.27;
+          const hx = fx, hyy = fy - bh - hr * 0.85;
+          s.fillStyle = skin;
+          s.beginPath(); s.arc(hx, hyy, hr, 0, Math.PI * 2); s.fill();
+          s.fillStyle = GFX_HAIR[(rnd() * GFX_HAIR.length) | 0];
+          s.beginPath(); s.arc(hx, hyy - hr * 0.15, hr, Math.PI * 1.05, Math.PI * 1.95); s.fill();
+          if (rnd() < 0.08) { // boné
+            s.fillStyle = rnd() < 0.5 ? pClub.primary : aClub.primary;
+            s.fillRect(hx - hr, hyy - hr * 0.9, hr * 2, hr * 0.7);
+          }
+        }
+        // bandeiras gigantes ocasionais
+        if (r > 1 && rnd() < 0.55) {
+          const fxp = rnd() * w;
+          const cl = rnd() < 0.5 ? pClub : aClub;
+          const fw = sp * 6, fhh = fanH * 1.1;
+          s.save();
+          s.translate(fxp, stripH - fhh - sp * 0.6);
+          s.fillStyle = cl.primary;
+          s.beginPath();
+          s.moveTo(0, 0);
+          s.bezierCurveTo(fw * 0.3, -fhh * 0.12, fw * 0.6, fhh * 0.12, fw, 0);
+          s.lineTo(fw, fhh);
+          s.bezierCurveTo(fw * 0.6, fhh * 1.12, fw * 0.3, fhh * 0.88, 0, fhh);
+          s.closePath();
+          s.fill();
+          s.fillStyle = cl.secondary;
+          s.fillRect(fw * 0.4, -fhh * 0.02, fw * 0.2, fhh * 1.04);
+          s.restore();
+        }
+        // sombra do telhado nas fileiras de cima
+        s.globalCompositeOperation = 'source-atop';
+        s.fillStyle = `rgba(2,4,10,${0.62 * (1 - depth) + 0.08})`;
+        s.fillRect(0, 0, stripW, stripH);
+        s.globalCompositeOperation = 'source-over';
+        crowdRows.push({ canvas: sc_, y: baseY - stripH, stripW, stripH, sp, sc, depth });
+      }
+
+      /* ===== Camada de luz (refletores, feixes e reflexos) ===== */
+      const [lt, l] = gfxLayer(w, h, dpr);
+      lamps.forEach(L => {
+        const glow = l.createRadialGradient(L.x, L.y, 0, L.x, L.y, 120 * lampS);
+        glow.addColorStop(0, 'rgba(235,248,255,0.95)');
+        glow.addColorStop(0.15, 'rgba(186,230,253,0.45)');
+        glow.addColorStop(1, 'rgba(186,230,253,0)');
+        l.fillStyle = glow;
+        l.fillRect(L.x - 130 * lampS, L.y - 130 * lampS, 260 * lampS, 260 * lampS);
+        // reflexo anamórfico
+        const st = l.createLinearGradient(L.x - 260 * lampS, 0, L.x + 260 * lampS, 0);
+        st.addColorStop(0, 'rgba(125,211,252,0)');
+        st.addColorStop(0.5, 'rgba(186,230,253,0.55)');
+        st.addColorStop(1, 'rgba(125,211,252,0)');
+        l.fillStyle = st;
+        l.fillRect(L.x - 260 * lampS, L.y - 1.2, 520 * lampS, 2.4);
+        // estrela de raios
+        l.strokeStyle = 'rgba(224,242,254,0.35)';
+        l.lineWidth = 1;
+        for (let a = 0; a < 8; a++) {
+          const ang = a * Math.PI / 4 + 0.2;
+          const len = (a % 2 ? 40 : 70) * lampS;
+          l.beginPath();
+          l.moveTo(L.x, L.y);
+          l.lineTo(L.x + Math.cos(ang) * len, L.y + Math.sin(ang) * len);
+          l.stroke();
+        }
+        // feixe volumétrico até o campo
+        const beam = l.createLinearGradient(L.x, L.y, cx, psY);
+        beam.addColorStop(0, 'rgba(200,230,255,0.10)');
+        beam.addColorStop(1, 'rgba(200,230,255,0)');
+        l.fillStyle = beam;
+        l.beginPath();
+        l.moveTo(L.x - 20 * lampS, L.y);
+        l.lineTo(L.x + 20 * lampS, L.y);
+        l.lineTo(cx + (cx - L.x) * 0.15 + gw * 0.7, h);
+        l.lineTo(cx + (cx - L.x) * 0.15 - gw * 0.7, h);
+        l.closePath();
+        l.fill();
+      });
+
+      /* ===== Vinheta / correção de cor ===== */
+      const [vg, v] = gfxLayer(w, h, dpr);
+      const vig = v.createRadialGradient(cx, h * 0.5, Math.min(w, h) * 0.35, cx, h * 0.5, Math.max(w, h) * 0.78);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,10,0.55)');
+      v.fillStyle = vig;
+      v.fillRect(0, 0, w, h);
+
+      // Textura de pontos de LED para as placas
+      const [ledTex, lx] = gfxLayer(w, boardH, dpr);
+      lx.fillStyle = 'rgba(0,0,0,0.45)';
+      for (let x = 0; x < w; x += 2.2) lx.fillRect(x, 0, 0.8, boardH);
+      for (let y = 0; y < boardH; y += 2.2) lx.fillRect(0, y, w, 0.8);
+
+      return { bg, lt, vg, ledTex, crowdRows, standTop, boardY, boardH, ui, lamps };
+    }
+
+    /* ---------- loop de renderização ---------- */
+    function renderStadiumCanvas() {
+      if (!matchSession) return;
+      const ctx = stadiumCanvas.getContext('2d');
+      const rect = stadiumCanvas.getBoundingClientRect();
+      const geom = getStadiumGeometry(rect.width, rect.height);
+      const { w, h, horizonY, goalWidth, goalHeight, goalCenterX, goalTop, goalBottom, penaltySpotY } = geom;
+      const now = performance.now() / 1000;
+      if (w < 2 || h < 2) return;
+
+      const key = `${w}x${h}@${GFX.dpr}|${matchSession.playerClub.id}-${matchSession.aiClub.id}`;
+      if (GFX.cacheKey !== key) {
+        GFX.cache = buildStadiumCache(w, h);
+        GFX.cacheKey = key;
+      }
+      const C = GFX.cache;
+      const ex = matchSession.crowdExcitement;
+
+      // tremor de câmera no gol
+      let shakeX = 0, shakeY = 0;
+      if (matchSession.netRipple.active) {
+        const k = Math.max(0, 1 - matchSession.netRipple.time / 0.55) * 5;
+        shakeX = (Math.random() - 0.5) * k;
+        shakeY = (Math.random() - 0.5) * k;
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(shakeX, shakeY);
+
+      ctx.drawImage(C.bg, 0, 0, w, h);
+
+      // Torcida pulando em ondas
+      const dpr = GFX.dpr;
+      C.crowdRows.forEach((row, r) => {
+        const chunkW = row.sp * 5;
+        const n = Math.ceil(row.stripW / chunkW);
+        const amp = (0.7 + ex * 4.2) * row.sc * C.ui;
+        for (let c = 0; c < n; c++) {
+          const ph = now * (3 + ex * 6.5) + c * 0.47 + r * 0.9;
+          let dy = -Math.abs(Math.sin(ph)) * amp;
+          if (ex > 0.9) dy -= Math.pow(Math.max(0, Math.sin(now * 3.4 - c * 0.22)), 6) * amp * 2.2;
+          const sx = c * chunkW;
+          const sw = Math.min(chunkW, row.stripW - sx);
+          if (sw <= 0) continue;
+          ctx.drawImage(row.canvas, sx * dpr, 0, sw * dpr, row.stripH * dpr, sx - row.sp * 2, row.y + dy, sw, row.stripH);
+        }
+      });
+
+      // Flashes de câmeras na torcida
+      const flashChance = 0.18 + ex * 1.4;
+      let spawns = Math.floor(flashChance) + (Math.random() < flashChance % 1 ? 1 : 0);
+      while (spawns-- > 0) {
+        GFX.flashes.push({
+          x: Math.random() * w,
+          y: C.standTop + Math.random() * (C.boardY - C.standTop),
+          life: 0.09 + Math.random() * 0.06,
+          size: (2 + Math.random() * 3) * C.ui
+        });
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      GFX.flashes.forEach(f => {
+        f.life -= 1 / 60;
+        const a = gfxClamp(f.life / 0.12, 0, 1);
+        const fg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size * 3);
+        fg.addColorStop(0, `rgba(255,255,255,${a})`);
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(f.x - f.size * 3, f.y - f.size * 3, f.size * 6, f.size * 6);
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      GFX.flashes = GFX.flashes.filter(f => f.life > 0);
+
+      drawLedBoards(ctx, C, w, now);
+
+      // Luz dos refletores (aditiva)
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(C.lt, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+
+      drawGoalNetAndPosts(ctx, geom, now);
+      drawGoalkeeper(ctx, goalCenterX, goalBottom, goalWidth, goalHeight, now);
+
+      // Mira
+      if (matchSession.phase === 'aiming' || matchSession.phase === 'charging') {
+        drawAimReticle(ctx, goalCenterX + matchSession.aimX * (goalWidth * 0.5), goalBottom - matchSession.aimY * goalHeight, now);
+      }
+
+      drawBall(ctx, goalCenterX, goalBottom, goalWidth, goalHeight, penaltySpotY);
+      drawKicker(ctx, goalCenterX, penaltySpotY, now);
+
+      // Confetes e faíscas
+      matchSession.particles.forEach(pt => {
+        const a = gfxClamp(pt.life / 0.6, 0, 1);
+        ctx.globalAlpha = a;
+        if (pt.spark) {
+          ctx.globalCompositeOperation = 'lighter';
+          const sg = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, pt.size * 2);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.3, pt.color);
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(pt.x - pt.size * 2, pt.y - pt.size * 2, pt.size * 4, pt.size * 4);
+          ctx.globalCompositeOperation = 'source-over';
+        } else {
+          const rot = (pt.seed || 0) + now * (pt.spin || 6);
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(rot);
+          ctx.scale(1, Math.cos(rot * 1.7));
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(-pt.size * 0.6, -pt.size * 0.35, pt.size * 1.2, pt.size * 0.7);
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.fillRect(-pt.size * 0.6, -pt.size * 0.35, pt.size * 1.2, pt.size * 0.18);
+          ctx.restore();
+        }
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.drawImage(C.vg, 0, 0, w, h);
+
+      // brilho branco no instante do gol
+      if (matchSession.netRipple.active && matchSession.netRipple.time < 0.25) {
+        ctx.fillStyle = `rgba(255,255,255,${0.22 * (1 - matchSession.netRipple.time / 0.25)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawLedBoards(ctx, C, w, now) {
+      const y = C.boardY, bh = C.boardH;
+      const pClub = matchSession.playerClub, aClub = matchSession.aiClub;
+      const bgG = ctx.createLinearGradient(0, y, 0, y + bh);
+      bgG.addColorStop(0, '#0b1222');
+      bgG.addColorStop(1, '#020617');
+      ctx.fillStyle = bgG;
+      ctx.fillRect(0, y, w, bh);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, y + 1.5, w, bh - 3);
+      ctx.clip();
+      const seg = Math.floor(now / 6) % 3;
+      const grad = ctx.createLinearGradient(0, y, w, y);
+      if (seg === 0) { grad.addColorStop(0, gfxShade(pClub.primary, -0.2)); grad.addColorStop(1, gfxShade(aClub.primary, -0.2)); }
+      else if (seg === 1) { grad.addColorStop(0, '#064e3b'); grad.addColorStop(1, '#0f766e'); }
+      else { grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(1, '#4c1d95'); }
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(0, y, w, bh);
+      ctx.globalAlpha = 1;
+
+      const fs = Math.round(bh * 0.6);
+      ctx.font = `700 ${fs}px "Chakra Petch", sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const msg = `${pClub.name.toUpperCase()}  ✦  ${aClub.name.toUpperCase()}  ✦  PENALTY DYNASTY  ✦  CARREIRA 100 ANOS  ✦  `;
+      const tw = ctx.measureText(msg).width;
+      const off = (now * 70) % tw;
+      ctx.shadowColor = seg === 1 ? '#34d399' : '#fde68a';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = seg === 1 ? '#a7f3d0' : '#fef3c7';
+      for (let x = -off; x < w; x += tw) ctx.fillText(msg, x, y + bh / 2 + 1);
+      ctx.shadowBlur = 0;
+      ctx.drawImage(C.ledTex, 0, y, w, bh);
+      ctx.restore();
+
+      const top = ctx.createLinearGradient(0, y, 0, y + 3);
+      top.addColorStop(0, 'rgba(255,255,255,0.25)');
+      top.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = top;
+      ctx.fillRect(0, y, w, 3);
+    }
+
+    /* ---------- Gol: rede 3D com ondulação + traves cilíndricas ---------- */
+    function drawGoalNetAndPosts(ctx, g, now) {
+      const { goalWidth: gw, goalHeight: gh, goalCenterX: cx, goalTop, goalBottom } = g;
+      const gLeft = cx - gw * 0.5, gRight = cx + gw * 0.5;
+      const bix = gw * 0.07;
+      const backTop = goalTop + gh * 0.12;
+      const backBot = goalBottom - Math.min(gh * 0.06, 11);
+      const BL = [gLeft + bix, backBot], BR = [gRight - bix, backBot];
+      const TL = [gLeft + bix, backTop], TR = [gRight - bix, backTop];
+      const FTL = [gLeft, goalTop], FTR = [gRight, goalTop], FBL = [gLeft, goalBottom], FBR = [gRight, goalBottom];
+
+      const rip = matchSession.netRipple;
+      const hitU = (gfxClamp(rip.x, -1, 1) + 1) / 2;
+      const hitV = 1 - gfxClamp(rip.y, 0, 1);
+      const hitP = [gfxLerp(TL[0], TR[0], hitU), gfxLerp(TL[1], BL[1], hitV)];
+
+      const quad = (p00, p10, p01, p11, u, v) => {
+        const top = [gfxLerp(p00[0], p10[0], u), gfxLerp(p00[1], p10[1], u)];
+        const bot = [gfxLerp(p01[0], p11[0], u), gfxLerp(p01[1], p11[1], u)];
+        return [gfxLerp(top[0], bot[0], v), gfxLerp(top[1], bot[1], v)];
+      };
+      const displace = (p, u, v) => {
+        if (!rip.active) return p;
+        const t = rip.time;
+        const du = u - hitU, dv = (v - hitV) * 1.2;
+        const d = Math.sqrt(du * du + dv * dv);
+        const dx = p[0] - hitP[0], dy = p[1] - hitP[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const wave = gh * 0.07 * Math.exp(-t * 2.2) * Math.sin(d * 24 - t * 17) * Math.exp(-d * 3.2);
+        const pinch = 0.3 * Math.exp(-(d * d) / 0.025) * Math.exp(-t * 1.6);
+        return [
+          gfxLerp(p[0] + dx / len * wave, hitP[0], pinch),
+          gfxLerp(p[1] + dy / len * wave, hitP[1], pinch) + gh * 0.04 * Math.exp(-(d * d) / 0.03) * Math.exp(-t * 1.8)
+        ];
+      };
+
+      // superfícies translúcidas (profundidade)
+      const fillPoly = (pts, style) => {
+        ctx.fillStyle = style;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        ctx.fill();
+      };
+      const backG = ctx.createLinearGradient(0, backTop, 0, backBot);
+      backG.addColorStop(0, 'rgba(6,10,22,0.42)');
+      backG.addColorStop(1, 'rgba(6,10,22,0.22)');
+      fillPoly([TL, TR, BR, BL], backG);
+      fillPoly([FTL, TL, BL, FBL], 'rgba(6,10,22,0.26)');
+      fillPoly([FTR, TR, BR, FBR], 'rgba(6,10,22,0.26)');
+      fillPoly([FTL, FTR, TR, TL], 'rgba(6,10,22,0.18)');
+
+      // malhas
+      const mesh = (p00, p10, p01, p11, nu, nv, disp) => {
+        const path = new Path2D();
+        const seg = 14;
+        for (let j = 0; j <= nv; j++) {
+          const v = j / nv;
+          for (let i = 0; i <= seg * 2; i++) {
+            const u = i / (seg * 2);
+            let p = quad(p00, p10, p01, p11, u, v);
+            if (disp) p = displace(p, u, v);
+            i === 0 ? path.moveTo(p[0], p[1]) : path.lineTo(p[0], p[1]);
+          }
+        }
+        for (let i = 0; i <= nu; i++) {
+          const u = i / nu;
+          for (let j = 0; j <= seg; j++) {
+            const v = j / seg;
+            let p = quad(p00, p10, p01, p11, u, v);
+            if (disp) p = displace(p, u, v);
+            j === 0 ? path.moveTo(p[0], p[1]) : path.lineTo(p[0], p[1]);
+          }
+        }
+        return path;
+      };
+      const cell = Math.max(7, gw / 30);
+      const nuBack = Math.round((TR[0] - TL[0]) / cell);
+      const nvBack = Math.round((BL[1] - TL[1]) / cell);
+      ctx.lineWidth = 0.75;
+      ctx.strokeStyle = 'rgba(226,236,255,0.30)';
+      ctx.stroke(mesh(FTL, TL, FBL, BL, 3, nvBack + 2, false));
+      ctx.stroke(mesh(TR, FTR, BR, FBR, 3, nvBack + 2, false));
+      ctx.stroke(mesh(FTL, FTR, TL, TR, nuBack, 3, false));
+      ctx.strokeStyle = 'rgba(241,245,255,0.48)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke(mesh(TL, TR, BL, BR, nuBack, nvBack, true));
+
+      // estrutura traseira (suportes)
+      ctx.strokeStyle = 'rgba(203,213,225,0.6)';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(FTL[0], FTL[1]); ctx.lineTo(TL[0], TL[1]); ctx.lineTo(BL[0], BL[1]); ctx.lineTo(BR[0], BR[1]); ctx.lineTo(TR[0], TR[1]); ctx.lineTo(FTR[0], FTR[1]);
+      ctx.moveTo(FBL[0], FBL[1]); ctx.lineTo(BL[0], BL[1]);
+      ctx.moveTo(FBR[0], FBR[1]); ctx.lineTo(BR[0], BR[1]);
+      ctx.stroke();
+
+      // traves cilíndricas
+      const pw = gfxClamp(gw * 0.018, 4.5, 9);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      const postGrad = (x) => {
+        const gg = ctx.createLinearGradient(x - pw / 2, 0, x + pw / 2, 0);
+        gg.addColorStop(0, '#8792a2');
+        gg.addColorStop(0.35, '#ffffff');
+        gg.addColorStop(0.6, '#e8edf3');
+        gg.addColorStop(1, '#7b8696');
+        return gg;
+      };
+      ctx.fillStyle = postGrad(gLeft);
+      ctx.beginPath(); ctx.roundRect(gLeft - pw / 2, goalTop - pw / 2, pw, goalBottom - goalTop + pw / 2, pw / 2); ctx.fill();
+      ctx.fillStyle = postGrad(gRight);
+      ctx.beginPath(); ctx.roundRect(gRight - pw / 2, goalTop - pw / 2, pw, goalBottom - goalTop + pw / 2, pw / 2); ctx.fill();
+      const barG = ctx.createLinearGradient(0, goalTop - pw / 2, 0, goalTop + pw / 2);
+      barG.addColorStop(0, '#ffffff');
+      barG.addColorStop(0.45, '#f1f5f9');
+      barG.addColorStop(1, '#7b8696');
+      ctx.fillStyle = barG;
+      ctx.beginPath(); ctx.roundRect(gLeft - pw / 2, goalTop - pw / 2, gw + pw, pw, pw / 2); ctx.fill();
+      ctx.restore();
+      // brilho especular
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gLeft - pw * 0.12, goalBottom - 2); ctx.lineTo(gLeft - pw * 0.12, goalTop + pw * 0.2);
+      ctx.moveTo(gRight - pw * 0.12, goalBottom - 2); ctx.lineTo(gRight - pw * 0.12, goalTop + pw * 0.2);
+      ctx.moveTo(gLeft, goalTop - pw * 0.22); ctx.lineTo(gRight, goalTop - pw * 0.22);
+      ctx.stroke();
+      // contato com o chão
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      [gLeft, gRight].forEach(x => { ctx.beginPath(); ctx.ellipse(x, goalBottom + 1, pw * 1.3, pw * 0.4, 0, 0, Math.PI * 2); ctx.fill(); });
+    }
+
+    function drawAimReticle(ctx, x, y, now) {
+      const pwr = matchSession.power;
+      const charging = matchSession.phase === 'charging';
+      const col = !charging ? '#facc15' : (pwr > 95 ? '#f43f5e' : (pwr > 70 ? '#facc15' : '#34d399'));
+      const r = 15 + Math.sin(now * 8) * 2.5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      // anel tracejado girando
+      ctx.save();
+      ctx.rotate(now * 1.6);
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      // marcadores
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dy]) => {
+        ctx.moveTo(dx * (r - 6), dy * (r - 6));
+        ctx.lineTo(dx * (r + 12), dy * (r + 12));
+      });
+      ctx.stroke();
+      // anel de força
+      if (charging) {
+        ctx.lineWidth = 4;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pwr / 100));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = gfxRgba(col, 0.18);
+      ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* ---------- Goleiro (vista frontal, articulado) ---------- */
+    function drawGoalkeeper(ctx, goalCenterX, goalBottom, goalWidth, goalHeight, now) {
+      const gk = matchSession.gk;
+      const club = matchSession.aiClub;
+      const H = goalHeight * 0.54;
+      const idle = gk.state !== 'diving';
+      const sideStep = idle ? Math.sin(now * 2.6) * goalWidth * 0.025 : 0;
+      const bounce = idle ? Math.abs(Math.sin(now * 5.2)) * H * 0.025 : 0;
+      const gx = goalCenterX + gk.diveX * (goalWidth * 0.45) + sideStep;
+      const gy = goalBottom - 8 - gk.diveY * (goalHeight * 0.75) - bounce;
+      const blend = idle ? 0 : gfxClamp((Math.abs(gk.diveX) + Math.abs(gk.diveY)) * 1.6, 0, 1);
+
+      // sombra no gramado
+      const lift = goalBottom - 8 - gy;
+      ctx.fillStyle = `rgba(0,0,0,${0.42 * gfxClamp(1 - lift / (goalHeight * 0.9), 0.25, 1)})`;
+      ctx.beginPath();
+      ctx.ellipse(gx, goalBottom - 2, H * (0.32 + Math.abs(gk.diveX) * 0.45), H * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const arm = idle ? Math.sin(now * 5.2) * 0.03 : 0;
+      const P_IDLE = {
+        hipL: [-0.07, -0.5], hipR: [0.07, -0.5], kneeL: [-0.17, -0.27], kneeR: [0.17, -0.27], footL: [-0.15, 0], footR: [0.15, 0],
+        shL: [-0.135, -0.79], shR: [0.135, -0.79], elL: [-0.27, -0.66], elR: [0.27, -0.66], haL: [-0.35, -0.76 + arm], haR: [0.35, -0.76 + arm]
+      };
+      const P_DIVE = {
+        hipL: [-0.05, -0.5], hipR: [0.05, -0.5], kneeL: [-0.11, -0.27], kneeR: [0.05, -0.29], footL: [-0.13, -0.03], footR: [0.03, 0],
+        shL: [-0.135, -0.79], shR: [0.135, -0.79], elL: [-0.13, -0.98], elR: [0.12, -0.99], haL: [-0.09, -1.17], haR: [0.09, -1.17]
+      };
+      const P = gfxLerpPose(P_IDLE, P_DIVE, blend);
+      const S = (k) => [P[k][0] * H, P[k][1] * H];
+
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(gfxClamp(gk.diveX * 1.2, -1.4, 1.4));
+
+      const shorts = club.accent, socks = club.secondary;
+      const skin = GFX_SKIN[(club.id * 3) % GFX_SKIN.length];
+      const hair = GFX_HAIR[(club.id * 5) % GFX_HAIR.length];
+      const limbW = H * 0.085;
+
+      // pernas (meião + chuteira)
+      [['hipL', 'kneeL', 'footL'], ['hipR', 'kneeR', 'footR']].forEach(([hp, kn, ft]) => {
+        const a = S(hp), k = S(kn), f = S(ft);
+        gfxLimb(ctx, [a, k], limbW * 1.15, gfxShade(shorts, -0.05));
+        gfxLimb(ctx, [k, f], limbW * 0.95, socks);
+        ctx.fillStyle = '#0b0f19';
+        ctx.beginPath();
+        ctx.ellipse(f[0] + (f[0] < 0 ? -1 : 1) * H * 0.02, f[1] + H * 0.005, H * 0.055, H * 0.028, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e5ff3d';
+        ctx.fillRect(f[0] - H * 0.03, f[1] - H * 0.008, H * 0.06, H * 0.01);
+      });
+
+      // calção
+      const hipY = -0.5 * H;
+      ctx.fillStyle = shorts;
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-0.12 * H, hipY - 0.02 * H, 0.24 * H, 0.12 * H, 0.03 * H);
+      ctx.fill(); ctx.stroke();
+
+      // tronco
+      const sw = 0.155 * H, hw = 0.115 * H, yS = -0.8 * H;
+      const torsoPath = new Path2D();
+      torsoPath.moveTo(-sw, yS + 0.03 * H);
+      torsoPath.quadraticCurveTo(-sw, yS, -sw * 0.65, yS - 0.012 * H);
+      torsoPath.lineTo(sw * 0.65, yS - 0.012 * H);
+      torsoPath.quadraticCurveTo(sw, yS, sw, yS + 0.03 * H);
+      torsoPath.lineTo(hw, hipY);
+      torsoPath.lineTo(-hw, hipY);
+      torsoPath.closePath();
+      const tg = ctx.createLinearGradient(-sw, 0, sw, 0);
+      tg.addColorStop(0, gfxShade(club.primary, 0.22));
+      tg.addColorStop(0.5, club.primary);
+      tg.addColorStop(1, gfxShade(club.primary, -0.38));
+      ctx.fillStyle = tg;
+      ctx.fill(torsoPath);
+      ctx.save();
+      ctx.clip(torsoPath);
+      ctx.fillStyle = club.secondary;
+      ctx.fillRect(-sw, yS + 0.07 * H, sw * 2, 0.045 * H);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(-sw, hipY - 0.05 * H, sw * 2, 0.05 * H);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke(torsoPath);
+      ctx.fillStyle = club.accent;
+      ctx.font = `800 ${Math.round(H * 0.1)}px "Chakra Petch", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1', 0, yS + 0.19 * H);
+
+      // braços + luvas
+      [['shL', 'elL', 'haL'], ['shR', 'elR', 'haR']].forEach(([sh, el, ha]) => {
+        const s = S(sh), e = S(el), hnd = S(ha);
+        gfxLimb(ctx, [s, e, hnd], limbW * 0.85, gfxShade(club.primary, -0.08));
+        const ang = Math.atan2(hnd[1] - e[1], hnd[0] - e[0]);
+        ctx.save();
+        ctx.translate(hnd[0], hnd[1]);
+        ctx.rotate(ang + Math.PI / 2);
+        ctx.fillStyle = 'rgba(6,10,20,0.9)';
+        ctx.beginPath(); ctx.ellipse(0, -H * 0.01, H * 0.058, H * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+        const glove = ctx.createLinearGradient(-H * 0.05, 0, H * 0.05, 0);
+        glove.addColorStop(0, '#f7ff9e');
+        glove.addColorStop(1, '#b8d01a');
+        ctx.fillStyle = glove;
+        ctx.beginPath(); ctx.ellipse(0, -H * 0.01, H * 0.048, H * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(-H * 0.048, H * 0.02, H * 0.096, H * 0.018);
+        ctx.restore();
+      });
+
+      // cabeça
+      const hr = H * 0.075, hyc = -0.905 * H;
+      ctx.fillStyle = gfxShade(skin, -0.2);
+      ctx.fillRect(-hr * 0.38, hyc + hr * 0.6, hr * 0.76, hr * 0.7);
+      const hg = ctx.createRadialGradient(-hr * 0.3, hyc - hr * 0.3, hr * 0.1, 0, hyc, hr * 1.1);
+      hg.addColorStop(0, gfxShade(skin, 0.18));
+      hg.addColorStop(1, gfxShade(skin, -0.22));
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(0, hyc, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.arc(0, hyc - hr * 0.12, hr * 1.02, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.fillStyle = '#0b0f19';
+      ctx.beginPath();
+      ctx.arc(-hr * 0.36, hyc + hr * 0.08, hr * 0.11, 0, Math.PI * 2);
+      ctx.arc(hr * 0.36, hyc + hr * 0.08, hr * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(80,30,20,0.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-hr * 0.25, hyc + hr * 0.5); ctx.lineTo(hr * 0.25, hyc + hr * 0.5); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* ---------- Bola (gomos, sombreamento, rastro e sombra no chão) ---------- */
+    function drawBall(ctx, goalCenterX, goalBottom, goalWidth, goalHeight, penaltySpotY) {
+      const b = matchSession.ball;
+      const z = b.z || 0;
+      const rect = stadiumCanvas.getBoundingClientRect();
+      const baseR = gfxClamp(rect.height * 0.021, 9, 16);
+
+      const startX = goalCenterX;
+      const startY = penaltySpotY - 4;
+      const endX = goalCenterX + (b.x || 0) * (goalWidth * 0.5);
+      const endY = goalBottom - (b.y || 0) * goalHeight;
+      const screenX = startX + (endX - startX) * z;
+      const screenY = startY + (endY - startY) * z;
+      const radius = baseR * (1 - z * 0.46);
+
+      // sombra projetada no chão (segue o trajeto pelo gramado)
+      const groundY = penaltySpotY + (goalBottom - penaltySpotY) * z;
+      const height = Math.max(0, groundY - (screenY + radius));
+      const sh = gfxClamp(1 - height / (goalHeight * 1.2), 0.2, 1);
+      ctx.fillStyle = `rgba(0,0,0,${0.45 * sh})`;
+      ctx.beginPath();
+      ctx.ellipse(screenX + height * 0.08, groundY, radius * (1.1 + (1 - sh) * 0.6), radius * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // rastro de velocidade
+      const flying = matchSession.phase === 'shooting' && matchSession.kicker.kicked && z < 1;
+      if (flying) GFX.trail.push([screenX, screenY, radius]);
+      else if (matchSession.phase !== 'result_pause') GFX.trail.length = 0;
+      if (GFX.trail.length > 9) GFX.trail.shift();
+      if (GFX.trail.length > 1 && matchSession.phase === 'shooting') {
+        for (let i = 0; i < GFX.trail.length - 1; i++) {
+          const [tx, ty, tr] = GFX.trail[i];
+          const a = (i + 1) / GFX.trail.length;
+          ctx.fillStyle = `rgba(255,255,255,${0.16 * a})`;
+          ctx.beginPath(); ctx.arc(tx, ty, tr * (0.6 + a * 0.4), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(screenX, screenY);
+      // esfera
+      const sg = ctx.createRadialGradient(-radius * 0.35, -radius * 0.4, radius * 0.1, 0, 0, radius);
+      sg.addColorStop(0, '#ffffff');
+      sg.addColorStop(0.65, '#e8edf3');
+      sg.addColorStop(1, '#9aa5b5');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
+
+      // gomos (pentágonos) girando
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.clip();
+      ctx.rotate(b.spin || 0);
+      const pent = (px, py, pr, rot) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = rot + i * Math.PI * 2 / 5 - Math.PI / 2;
+          const xx = px + Math.cos(a) * pr, yy = py + Math.sin(a) * pr;
+          i === 0 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy);
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
+      ctx.fillStyle = '#111827';
+      pent(0, 0, radius * 0.33, 0);
+      ctx.strokeStyle = 'rgba(17,24,39,0.55)';
+      ctx.lineWidth = Math.max(0.6, radius * 0.06);
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5 - Math.PI / 2;
+        const ox = Math.cos(a) * radius * 0.95, oy = Math.sin(a) * radius * 0.95;
+        ctx.fillStyle = '#111827';
+        pent(ox, oy, radius * 0.3, a + Math.PI);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * radius * 0.33, Math.sin(a) * radius * 0.33);
+        ctx.lineTo(Math.cos(a) * radius * 0.68, Math.sin(a) * radius * 0.68);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // sombreamento esférico e brilho
+      const shade = ctx.createRadialGradient(-radius * 0.3, -radius * 0.35, radius * 0.2, 0, 0, radius);
+      shade.addColorStop(0, 'rgba(255,255,255,0)');
+      shade.addColorStop(0.7, 'rgba(0,0,0,0.08)');
+      shade.addColorStop(1, 'rgba(0,0,20,0.42)');
+      ctx.fillStyle = shade;
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.ellipse(-radius * 0.38, -radius * 0.42, radius * 0.22, radius * 0.13, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.75)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    /* ---------- Batedor (vista de costas, corrida e chute animados) ---------- */
+    function drawKicker(ctx, goalCenterX, penaltySpotY, now) {
+      const k = matchSession.kicker;
+      const club = matchSession.playerClub;
+      const boot = matchSession.boot;
+      const rect = stadiumCanvas.getBoundingClientRect();
+      const KH = gfxClamp(rect.height * 0.21, 80, 168);
+      const scale = KH / 110;
+
+      const kx = goalCenterX + k.x * scale;
+      const ky = penaltySpotY + KH * 0.12;
+      const s = Math.sin(k.step || 0);
+      const running = matchSession.phase === 'shooting' && !k.kicked;
+      const la = running ? Math.max(0, s) : 0;
+      const ra = running ? Math.max(0, -s) : 0;
+      const breathe = Math.sin(now * 2.2) * 0.006;
+      const bob = running ? Math.abs(s) * KH * 0.035 : 0;
+
+      const P_RUN = {
+        hipL: [-0.07, -0.5], hipR: [0.07, -0.5],
+        kneeL: [-0.095, -0.26 - 0.07 * la], kneeR: [0.095, -0.26 - 0.07 * ra],
+        footL: [-0.09 + 0.02 * la, -0.1 * la], footR: [0.09 - 0.02 * ra, -0.1 * ra],
+        shL: [-0.155, -0.8 + breathe], shR: [0.155, -0.8 + breathe],
+        elL: [-0.21, -0.65 - 0.04 * ra], elR: [0.21, -0.65 - 0.04 * la],
+        haL: [-0.22, -0.5 - 0.12 * ra], haR: [0.22, -0.5 - 0.12 * la]
+      };
+      const P_KICK = {
+        hipL: [-0.07, -0.5], hipR: [0.07, -0.5],
+        kneeL: [-0.09, -0.25], kneeR: [0.16, -0.37],
+        footL: [-0.06, 0], footR: [0.22, -0.31],
+        shL: [-0.155, -0.8], shR: [0.155, -0.8],
+        elL: [-0.3, -0.73], elR: [0.21, -0.66],
+        haL: [-0.42, -0.76], haR: [0.25, -0.53]
+      };
+      const kb = k.kicked ? gfxClamp((matchSession.animTime - 0.42) / 0.12, 0, 1) : 0;
+      const P = gfxLerpPose(P_RUN, P_KICK, kb);
+      const S = (key) => [P[key][0] * KH, P[key][1] * KH];
+
+      // sombras (contato + projeções dos refletores)
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(kx, ky + 2, KH * 0.2, KH * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.ellipse(kx + side * KH * 0.28, ky + KH * 0.09, KH * 0.32, KH * 0.045, side * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.translate(kx, ky - bob);
+      ctx.rotate(-0.07 * kb);
+
+      const skin = GFX_SKIN[(club.id * 7 + 2) % GFX_SKIN.length];
+      const hair = GFX_HAIR[(club.id * 11 + 1) % GFX_HAIR.length];
+      const limbW = KH * 0.088;
+      const shorts = club.secondary;
+
+      // pernas
+      [['hipL', 'kneeL', 'footL', false], ['hipR', 'kneeR', 'footR', true]].forEach(([hp, kn, ft, kicking]) => {
+        const a = S(hp), kk = S(kn), f = S(ft);
+        gfxLimb(ctx, [a, kk], limbW * 1.1, skin);
+        gfxLimb(ctx, [[gfxLerp(kk[0], f[0], 0.12), gfxLerp(kk[1], f[1], 0.12)], f], limbW * 0.95, club.primary);
+        // faixa do meião
+        ctx.strokeStyle = club.accent;
+        ctx.lineWidth = limbW * 0.95;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(gfxLerp(kk[0], f[0], 0.2), gfxLerp(kk[1], f[1], 0.2));
+        ctx.lineTo(gfxLerp(kk[0], f[0], 0.3), gfxLerp(kk[1], f[1], 0.3));
+        ctx.stroke();
+        // chuteira (calcanhar visto de trás / sola no chute)
+        const lifted = kicking && kb > 0.5;
+        ctx.save();
+        ctx.translate(f[0], f[1]);
+        ctx.fillStyle = 'rgba(6,10,20,0.9)';
+        ctx.beginPath(); ctx.roundRect(-KH * 0.045, -KH * 0.02, KH * 0.09, KH * 0.05, KH * 0.02); ctx.fill();
+        ctx.fillStyle = lifted ? '#1f2937' : boot.primary;
+        ctx.beginPath(); ctx.roundRect(-KH * 0.04, -KH * 0.015, KH * 0.08, KH * 0.04, KH * 0.018); ctx.fill();
+        ctx.fillStyle = boot.accent;
+        if (lifted) {
+          for (let i = 0; i < 3; i++) ctx.fillRect(-KH * 0.03 + i * KH * 0.025, KH * 0.012, KH * 0.01, KH * 0.01);
+        } else {
+          ctx.fillRect(-KH * 0.04, KH * 0.002, KH * 0.08, KH * 0.009);
+        }
+        ctx.restore();
+      });
+
+      // calção
+      const hipY = -0.5 * KH;
+      const sg = ctx.createLinearGradient(-0.13 * KH, 0, 0.13 * KH, 0);
+      sg.addColorStop(0, gfxShade(shorts, 0.15));
+      sg.addColorStop(1, gfxShade(shorts, -0.3));
+      ctx.fillStyle = sg;
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-0.13 * KH, hipY - 0.03 * KH);
+      ctx.lineTo(0.13 * KH, hipY - 0.03 * KH);
+      ctx.lineTo(0.15 * KH, hipY + 0.17 * KH);
+      ctx.lineTo(0.015 * KH, hipY + 0.17 * KH);
+      ctx.lineTo(0, hipY + 0.07 * KH);
+      ctx.lineTo(-0.015 * KH, hipY + 0.17 * KH);
+      ctx.lineTo(-0.15 * KH, hipY + 0.17 * KH);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // camisa (costas)
+      const sw = 0.165 * KH, hw = 0.125 * KH, yS = -0.81 * KH;
+      const torso = new Path2D();
+      torso.moveTo(-sw, yS + 0.035 * KH);
+      torso.quadraticCurveTo(-sw, yS, -sw * 0.6, yS - 0.012 * KH);
+      torso.lineTo(sw * 0.6, yS - 0.012 * KH);
+      torso.quadraticCurveTo(sw, yS, sw, yS + 0.035 * KH);
+      torso.lineTo(hw, hipY + 0.01 * KH);
+      torso.lineTo(-hw, hipY + 0.01 * KH);
+      torso.closePath();
+      const tg = ctx.createLinearGradient(-sw, 0, sw, 0);
+      tg.addColorStop(0, gfxShade(club.primary, 0.2));
+      tg.addColorStop(0.55, club.primary);
+      tg.addColorStop(1, gfxShade(club.primary, -0.4));
+      ctx.fillStyle = tg;
+      ctx.fill(torso);
+      ctx.save();
+      ctx.clip(torso);
+      ctx.fillStyle = gfxRgba(club.secondary, 0.9);
+      ctx.fillRect(-sw, yS - 0.02 * KH, sw * 2, 0.03 * KH);
+      // dobras do tecido
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-sw * 0.5, yS + 0.05 * KH); ctx.quadraticCurveTo(-sw * 0.3, -0.62 * KH, -sw * 0.55, hipY);
+      ctx.moveTo(sw * 0.55, yS + 0.06 * KH); ctx.quadraticCurveTo(sw * 0.3, -0.64 * KH, sw * 0.5, hipY);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke(torso);
+
+      // nome e número nas costas
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${Math.round(KH * 0.05)}px "Chakra Petch", sans-serif`;
+      ctx.fillStyle = club.accent;
+      ctx.fillText(club.initials, 0, yS + 0.06 * KH);
+      ctx.font = `800 ${Math.round(KH * 0.15)}px "Chakra Petch", sans-serif`;
+      ctx.lineWidth = Math.max(2, KH * 0.016);
+      ctx.strokeStyle = 'rgba(6,10,20,0.85)';
+      ctx.strokeText('10', 0, yS + 0.16 * KH);
+      ctx.fillStyle = club.accent;
+      ctx.fillText('10', 0, yS + 0.16 * KH);
+
+      // braços (manga + antebraço)
+      [['shL', 'elL', 'haL'], ['shR', 'elR', 'haR']].forEach(([sh, el, ha]) => {
+        const a = S(sh), e = S(el), hnd = S(ha);
+        const mid = [gfxLerp(a[0], e[0], 0.55), gfxLerp(a[1], e[1], 0.55)];
+        gfxLimb(ctx, [mid, e, hnd], limbW * 0.72, skin);
+        gfxLimb(ctx, [a, mid], limbW * 0.95, gfxShade(club.primary, -0.05));
+        ctx.fillStyle = gfxShade(skin, -0.1);
+        ctx.beginPath(); ctx.arc(hnd[0], hnd[1], limbW * 0.45, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // pescoço e cabeça (nuca com cabelo)
+      const hr = KH * 0.078, hyc = -0.9 * KH;
+      ctx.fillStyle = gfxShade(skin, -0.15);
+      ctx.fillRect(-hr * 0.42, hyc + hr * 0.5, hr * 0.84, hr * 0.7);
+      ctx.fillStyle = gfxShade(skin, -0.1);
+      ctx.beginPath();
+      ctx.ellipse(-hr * 0.98, hyc + hr * 0.1, hr * 0.2, hr * 0.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(hr * 0.98, hyc + hr * 0.1, hr * 0.2, hr * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const hg = ctx.createRadialGradient(-hr * 0.35, hyc - hr * 0.4, hr * 0.1, 0, hyc, hr * 1.1);
+      hg.addColorStop(0, gfxShade(hair, 0.3));
+      hg.addColorStop(1, gfxShade(hair, -0.3));
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, hyc, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = gfxShade(skin, -0.1);
+      ctx.beginPath(); ctx.ellipse(0, hyc + hr * 0.82, hr * 0.5, hr * 0.22, 0, 0, Math.PI); ctx.fill();
+
+      ctx.restore();
+    }
+
+    /*************************************************************************
+     * 11. TELA DE CELEBRAÇÃO DE CAMPEÃO (TROFÉU NA MÃO + FOGOS DE ARTIFÍCIO)
+     *************************************************************************/
+    let fireworksAnimId = null;
+
+    function triggerChampionCelebration({ title, club, prize, starColor, starName }) {
+      document.getElementById('celebTitleName').textContent = title;
+      document.getElementById('celebClubName').textContent = `${club.name} • Ano ${gameState.year}`;
+      document.getElementById('celebClubLogo').innerHTML = getClubLogoSVG(club);
+
+      document.getElementById('celebRewardDetails').innerHTML = `
+        <div class="flex items-center gap-1.5 text-emerald-300 font-bold">
+          <span>💰 Prêmio:</span> <span>${formatMoney(prize)}</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-amber-200 font-bold">
+          <span>Conquista:</span> ${getStarSVG(starColor, 20)} <span>+1 ${starName}</span>
+        </div>
+      `;
+
+      document.getElementById('championTrophyArt').innerHTML = `
+        <svg viewBox="0 0 220 220" class="w-full h-full">
+          <circle cx="110" cy="110" r="95" fill="rgba(250, 204, 21, 0.12)" />
+          <g transform="translate(82, 12)">
+            <path d="M12 10 L44 10 L40 38 C38 48 18 48 16 38 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+            <path d="M12 15 C2 15 2 32 14 32" fill="none" stroke="#fde047" stroke-width="3" />
+            <path d="M44 15 C54 15 54 32 42 32" fill="none" stroke="#fde047" stroke-width="3" />
+            <rect x="24" y="45" width="8" height="14" fill="#eab308" />
+            <rect x="16" y="58" width="24" height="8" rx="2" fill="#78350f" />
+          </g>
+          <path d="M85 110 L75 72 L96 68" fill="none" stroke="${club.primary}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M135 110 L145 72 L124 68" fill="none" stroke="${club.primary}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="82" y="102" width="56" height="54" rx="10" fill="${club.primary}" stroke="${club.accent}" stroke-width="2.5" />
+          <rect x="103" y="102" width="14" height="54" fill="${club.secondary}" />
+          <circle cx="110" cy="84" r="16" fill="#e0ac69" />
+          <path d="M103 87 Q110 94 117 87" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="85" y="156" width="50" height="22" rx="4" fill="${club.secondary}" />
+          <rect x="90" y="178" width="13" height="28" rx="4" fill="${club.primary}" />
+          <rect x="117" y="178" width="13" height="28" rx="4" fill="${club.primary}" />
+        </svg>
+      `;
+
+      document.getElementById('championCelebrationScreen').classList.remove('hidden');
+      startFireworksAnimation();
+    }
+
+    function closeChampionCelebration() {
+      if (fireworksAnimId) cancelAnimationFrame(fireworksAnimId);
+      document.getElementById('championCelebrationScreen').classList.add('hidden');
+      updateDashboardUI();
+    }
+
+    function startFireworksAnimation() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth, H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (fireworksAnimId) cancelAnimationFrame(fireworksAnimId);
+
+      const palettes = [
+        ['#facc15', '#fff7c2'], ['#34d399', '#d1fae5'], ['#38bdf8', '#e0f2fe'],
+        ['#f43f5e', '#ffe4e6'], ['#c084fc', '#f3e8ff'], ['#fb923c', '#ffedd5'], ['#ffffff', '#fde68a']
+      ];
+      const rockets = [];
+      const sparks = [];
+      const flashes = [];
+      let timer = 0;
+      let nextLaunch = 0.2;
+
+      function launch() {
+        const pal = palettes[(Math.random() * palettes.length) | 0];
+        rockets.push({
+          x: W * (0.12 + Math.random() * 0.76), y: H + 10,
+          vx: (Math.random() - 0.5) * 80,
+          vy: -(H * 0.95 + Math.random() * H * 0.35),
+          targetY: H * (0.1 + Math.random() * 0.36),
+          pal, px: 0, py: 0
+        });
+      }
+
+      function explode(r) {
+        playSound('firework');
+        const type = Math.random();
+        const n = 90 + ((Math.random() * 60) | 0);
+        flashes.push({ x: r.x, y: r.y, life: 0.25, color: r.pal[0] });
+        for (let i = 0; i < n; i++) {
+          let angle = (Math.PI * 2 * i) / n + Math.random() * 0.05;
+          let speed;
+          if (type < 0.3) speed = 200 + Math.random() * 20;          // anel
+          else if (type < 0.6) speed = 40 + Math.pow(Math.random(), 0.6) * 230; // peônia
+          else speed = 60 + Math.random() * 180;                     // salgueiro
+          const willow = type >= 0.6;
+          sparks.push({
+            x: r.x, y: r.y, px: r.x, py: r.y,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            color: Math.random() < 0.2 ? r.pal[1] : r.pal[0],
+            life: willow ? 2.2 + Math.random() * 0.8 : 1.2 + Math.random() * 0.6,
+            maxLife: 0, size: willow ? 1.6 : 2.2,
+            drag: willow ? 0.965 : 0.978, gravity: willow ? 70 : 110,
+            glitter: Math.random() < 0.35
+          });
+          sparks[sparks.length - 1].maxLife = sparks[sparks.length - 1].life;
+        }
+      }
+
+      launch(); launch();
+      let last = performance.now();
+
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        timer += dt;
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.2)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        if (timer > nextLaunch) {
+          timer = 0;
+          nextLaunch = 0.35 + Math.random() * 0.5;
+          launch();
+          if (Math.random() < 0.3) launch();
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.px = r.x; r.py = r.y;
+          r.vy += 380 * dt;
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          ctx.strokeStyle = r.pal[1];
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(r.px, r.py); ctx.lineTo(r.x, r.y); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,220,150,0.5)';
+          ctx.fillRect(r.x + (Math.random() - 0.5) * 4, r.y + 6 + Math.random() * 8, 1.5, 1.5);
+          if (r.y <= r.targetY || r.vy > -60) {
+            explode(r);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.life -= dt;
+          if (f.life <= 0) { flashes.splice(i, 1); continue; }
+          const rad = 90 * (1.2 - f.life * 2);
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
+          g.addColorStop(0, `rgba(255,255,255,${f.life * 2})`);
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(f.x - rad, f.y - rad, rad * 2, rad * 2);
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.px = s.x; s.py = s.y;
+          const d = Math.pow(s.drag, dt * 60);
+          s.vx *= d; s.vy *= d;
+          s.vy += s.gravity * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.life -= dt;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          let a = Math.min(1, s.life / s.maxLife * 1.4);
+          if (s.glitter && s.life < s.maxLife * 0.6) a *= Math.random() < 0.5 ? 1 : 0.15;
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.size;
+          ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = a * 0.7;
+          ctx.fillRect(s.x - 0.6, s.y - 0.6, 1.2, 1.2);
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        fireworksAnimId = requestAnimationFrame(frame);
+      }
+      fireworksAnimId = requestAnimationFrame(frame);
+    }
+
+    /*************************************************************************
+     * 12. INICIALIZAÇÃO DO JOGO
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      if (loadGame() && gameState && gameState.playerClubId) {
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        updateDashboardUI();
+      } else {
+        renderStarterClubs(1);
+      }
+    });
+  </script>
+</body>
+</html>
